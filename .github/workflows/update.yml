@@ -1,7 +1,7 @@
 name: Fire TV build
 on:
   schedule:
-    - cron: "17 5 * * *"
+    - cron: "17 */3 * * *"
   push:
     branches: [main]
     paths: ["firetv-changes/**", "update-vesper.command", ".github/workflows/update.yml"]
