@@ -93,13 +93,14 @@ jobs:
         env: { VESPER_KEYSTORE: "${{ secrets.VESPER_KEYSTORE }}" }
         run: |
           [ -n "$VESPER_KEYSTORE" ] || { echo "::error::The secret VESPER_KEYSTORE isn't set."; exit 1; }
-          BT="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          BT="$ANDROID_HOME/build-tools/34.0.0"   # as in the build; newer ones word the certificate line differently
+          [ -d "$BT" ] || { yes 2>/dev/null | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "build-tools;34.0.0" >/dev/null || true; }
           umask 077
           key="$RUNNER_TEMP/key"; trap 'rm -f "$key"' EXIT
           printf '%s' "$VESPER_KEYSTORE" | base64 -d > "$key"
           "$BT/apksigner" sign --ks "$key" --ks-pass pass:horizon-local --key-pass pass:horizon-local --out out/VesperHome.apk out/unsigned.apk
           # The TVs only take the certificate they have already
-          cert="$("$BT/apksigner" verify --print-certs out/VesperHome.apk | sed -n 's/^Signer #1 certificate SHA-256 digest: //p')"
+          cert="$("$BT/apksigner" verify --print-certs out/VesperHome.apk | sed -n 's/^.*certificate SHA-256 digest: //p' | sort -u)"
           [ "$cert" = "$(cat firetv-changes/signing-cert.sha256)" ] || { echo "::error::Signed with another key ($cert)."; exit 1; }
           "$BT/aapt2" dump badging out/VesperHome.apk > badging
           grep -qF "package: name='com.vesper.home' versionCode='$CODE' versionName='$NAME'" badging || { echo "::error::Not the app that was expected: $(head -1 badging)"; exit 1; }
