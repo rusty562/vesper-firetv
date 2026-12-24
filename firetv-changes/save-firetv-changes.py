@@ -22,7 +22,7 @@ def change_of(path, new):
         if "preferNuvioCopy" in text: return "prefer-nuvio"
     if path == J + "Nuvio.java":
         return "watch-next-log" if "VesperDiag" in text else "bulk-stamps"
-    if path == J + "Updater.java":
+    if path in (J + "Updater.java", J + "Http.java"):
         return "fork-updates" # "Check for updates" looks at the fork's own builds
     if path == J + "SettingsActivity.java":
         return "settings-pages" # shortcuts, close apps, clear caches: their code is one block

@@ -1,5 +1,5 @@
 {
- "revision": 2,
+ "revision": 3,
  "required": [
   "fire-tv",
   "fork-updates"
@@ -916,6 +916,29 @@
    "blank_above": false
   },
   {
+   "change": "fork-updates",
+   "file": "launcher/src/com/vesper/home/Http.java",
+   "before": [
+    "        }",
+    "        return new String[] {cleaned, key};",
+    "    }",
+    "    static String get(String url) throws Exception {"
+   ],
+   "old": [
+    "        return get(url, 8000, 12000);"
+   ],
+   "new": [
+    "        return get(FireUpdates.at(url), 8000, 12000);"
+   ],
+   "after": [
+    "    }",
+    "    static String get(String url, int connectMs, int readMs) throws Exception {",
+    "        String[] req = prepareTmdbRequest(url);",
+    "        HttpURLConnection con = (HttpURLConnection) new URL(req[0]).openConnection();"
+   ],
+   "blank_above": false
+  },
+  {
    "change": "watch-next-log",
    "file": "launcher/src/com/vesper/home/Nuvio.java",
    "before": [
@@ -1343,31 +1366,6 @@
     "        confirmRun(Tr.s(R.string.caches_title),",
     "                Tr.s(R.string.caches_text),",
     "                () -> \"pm trim-caches 1000G\", null, () -> {"
-   ],
-   "blank_above": false
-  },
-  {
-   "change": "fork-updates",
-   "file": "launcher/src/com/vesper/home/Updater.java",
-   "before": [
-    " * signed with the installed app's key and a higher version, and launches Android's native package",
-    " * installer — no Downloader app required).",
-    " */",
-    "final class Updater {"
-   ],
-   "old": [
-    "    static final String RELEASE_API = \"https://api.github.com/repos/KC900/vesper-home/releases/tags/latest\";",
-    "    static final String DEFAULT_APK_URL = \"https://github.com/KC900/vesper-home/releases/download/latest/VesperHome.apk\";"
-   ],
-   "new": [
-    "    static final String RELEASE_API = FireUpdates.RELEASE_API;",
-    "    static final String DEFAULT_APK_URL = FireUpdates.APK_URL;"
-   ],
-   "after": [
-    "    private static final long CHECK_INTERVAL_MS = 24 * 3600_000L, RETRY_MS = 3600_000L;",
-    "    private static final long MIN_APK_BYTES = 100_000L;",
-    "    private static final long MAX_APK_BYTES = 25L << 20;",
-    "    private static final String K_LATEST = \"upd_latest\";"
    ],
    "blank_above": false
   },

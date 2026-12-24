@@ -78,6 +78,9 @@ jar="$ANDROID_HOME/platforms/android-30/android.jar"
 try() {
   fresh
   python3 -I "$APPLY" "$CODE" "$@" >/dev/null || return 1
+  # The redirect to your own builds is in Http.get: it only counts while the updater asks through that
+  grep -qF 'Http.get(RELEASE_API)' launcher/src/com/vesper/home/Updater.java ||
+    { echo "The in-app updater no longer asks GitHub through Http.get, so it would look at the official builds." >"$log"; return 1; }
   launcher/build.sh >"$log" 2>&1 || return 1
   rm -rf launcher/build/test-classes && mkdir -p launcher/build/test-classes
   { javac -cp "launcher/build/classes:$jar" -d launcher/build/test-classes launcher/tests/RefreshRegression.java &&
