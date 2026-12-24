@@ -7,6 +7,9 @@
 !/NOTICE
 !/update-vesper.command
 !/firetv-changes/
+!/setup/
+!/Vesper-Fire-TV-Install-Guide.html
+!/Vesper-Fire-TV-Install-Guide.pdf
 .DS_Store
 __pycache__/
 *.keystore

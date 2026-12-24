@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vesper for Fire TV: installation guide</title>
+<style>
+  :root { color-scheme: light dark; --line: #8884; --soft: #8881; --mark: #c2410c; }
+  @media (prefers-color-scheme: dark) { :root { --mark: #fb923c; } }
+  * { box-sizing: border-box; }
+  body { font: 17px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; max-width: 44rem; margin: 2rem auto; padding: 0 1.1rem 3rem; }
+  h1 { font-size: 1.8rem; line-height: 1.2; margin-bottom: .4rem; }
+  h2 { margin: 2.6rem 0 .8rem; border-top: 1px solid var(--line); padding-top: 1.4rem; font-size: 1.35rem; }
+  h3 { font-size: 1.08rem; margin: 1.6rem 0 .5rem; }
+  .step { color: var(--mark); }
+  li { margin: .45rem 0; }
+  .menu { font-weight: 600; }
+  pre { background: var(--soft); border: 1px solid var(--line); padding: .8rem 1rem; border-radius: 8px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .85rem; user-select: all; }
+  .code { font-size: 1.7rem; font-weight: 700; letter-spacing: .12em; }
+  .see { background: var(--soft); border-radius: 8px; padding: .7rem 1rem; }
+  table { border-collapse: collapse; width: 100%; font-size: .95rem; }
+  th, td { text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); padding: .55rem .8rem .55rem 0; }
+  td:first-child { width: 38%; }
+  @media print { body { font-size: 11.5pt; margin: 0 auto; } h2 { margin-top: 1.6rem; } h2, h3 { break-after: avoid; } pre, tr, li, .see { break-inside: avoid; } pre { font-size: 7.6pt; white-space: pre; padding: .7rem .6rem; } }
+</style>
+</head>
+<body>
+
+<h1>Vesper for Fire TV: installation guide</h1>
+<p>Vesper is a clean, ad-free home screen that replaces Amazon's. This guide takes about 10 minutes. You only do it once: after that, Vesper updates itself on the TV.</p>
+
+<h3>You need</h3>
+<ul>
+  <li>Your Fire TV and its remote.</li>
+  <li>A Windows PC or a Mac on <strong>the same Wi-Fi</strong> as the TV. No computer? See <a href="#phone">Without a computer</a>.</li>
+  <li>A phone, for step 3.</li>
+</ul>
+<p><strong>Will it work on mine?</strong> It's been used on the Fire TV Cube (2nd generation), Fire TV Stick (3rd generation) and Fire TV Stick 4K Max. The <strong>Fire TV Stick 4K Select can't run it</strong>: that model doesn't use Android apps.</p>
+
+<h2><span class="step">Step 1.</span> Get the TV ready</h2>
+<p>All of this is on the TV, with the remote.</p>
+<ol>
+  <li>Open <span class="menu">Settings</span> (the gear) → <span class="menu">My Fire TV</span> → <span class="menu">About</span>.</li>
+  <li>Highlight the first line (your Fire TV's name) and press the <strong>middle button 7 times</strong>. It says you're a developer. If it already said so, that's fine.</li>
+  <li>Still in About, highlight <span class="menu">Network</span>. On the right, find <strong>IP address</strong> and write it down. It's four numbers with dots, like <code>192.168.1.50</code>.</li>
+  <li>Press Back once. Open <span class="menu">Developer options</span> and turn <span class="menu">ADB debugging</span> <strong>on</strong>.</li>
+  <li>If the <strong>official</strong> Vesper is already on this TV, uninstall it now. The two can't replace each other.</li>
+</ol>
+<p>Leave the TV on.</p>
+
+<h2><span class="step">Step 2.</span> Install and set up, from the computer</h2>
+<p>One line does everything: it installs Vesper, makes the Home button open it, and gives it the permissions it needs.</p>
+
+<h3>On Windows 10 or 11</h3>
+<ol>
+  <li>Click <strong>Start</strong>, type <strong>PowerShell</strong> and press Enter.</li>
+  <li>Copy this whole line, right-click in the blue or black window to paste it, and press Enter:</li>
+</ol>
+<pre>irm https://raw.githubusercontent.com/rusty562/vesper-firetv/main/setup/setup-windows.ps1 | iex</pre>
+
+<h3>On a Mac</h3>
+<ol>
+  <li>Press <strong>Command + Space</strong>, type <strong>Terminal</strong> and press Return.</li>
+  <li>Copy this whole line, paste it with <strong>Command + V</strong>, and press Return:</li>
+</ol>
+<pre>bash -c "$(curl -fsSL https://raw.githubusercontent.com/rusty562/vesper-firetv/main/setup/setup-mac.sh)"</pre>
+
+<h3>Then, on both</h3>
+<ol>
+  <li>Type the <strong>IP address</strong> you wrote down and press Enter.</li>
+  <li><strong>Look at the TV.</strong> It asks "Allow USB debugging?". Tick <strong>Always allow from this computer</strong>, then choose <strong>OK</strong>.</li>
+  <li>Wait for the word <strong>DONE</strong> on the computer. It usually takes under a minute.</li>
+</ol>
+<p class="see"><strong>Now press Home on the remote.</strong> Vesper should open. If the computer says STOPPED instead, it also says what to fix. Fix it and paste the same line again; running it twice does no harm.</p>
+
+<h2><span class="step">Step 3.</span> Add pictures and film details</h2>
+<p>Vesper gets its artwork from TMDB, a free film database. You need a free key from them.</p>
+<ol>
+  <li>On your phone, make a free account at <strong>themoviedb.org</strong>. In your account's <span class="menu">Settings</span>, open <span class="menu">API</span>, ask for a key (personal use) and copy the <strong>API Key</strong>.</li>
+  <li>On the TV, in Vesper, open the <span class="menu">gear</span> (top right) → <span class="menu">Setup checklist</span> → <span class="menu">TMDB API key</span>. A square code appears.</li>
+  <li>Scan it with your phone's camera. The phone must be on the same Wi-Fi.</li>
+  <li>Paste the key on the page that opens and save it. On the TV, press <strong>Done</strong>.</li>
+</ol>
+<p>The checklist will still show two other lines as not done. That's normal on a Fire TV: skip <strong>Default home app</strong>, and <strong>Home button</strong> says "Fire TV's own" even when it works.</p>
+<p><strong>Used Vesper before?</strong> On that same phone page you can restore a Vesper backup file instead. It brings back your key and settings.</p>
+
+<h2><span class="step">Step 4.</span> Finish</h2>
+<ol>
+  <li>On the TV: <span class="menu">Settings</span> → <span class="menu">My Fire TV</span> → <span class="menu">Developer options</span> → turn <span class="menu">ADB debugging</span> <strong>off</strong>. Vesper keeps working. It's safer off when you're not using it.</li>
+  <li>Restart the TV: <span class="menu">Settings</span> → <span class="menu">My Fire TV</span> → <span class="menu">Restart</span>. Vesper should open by itself.</li>
+</ol>
+<p>That's it.</p>
+
+<h2>Updates</h2>
+<p>Vesper looks for a new version once a day and offers it on the home screen. Choose <strong>Install now</strong> and confirm. Your settings stay.</p>
+<ul>
+  <li>To look yourself: Vesper's <span class="menu">gear</span> → <span class="menu">Backup &amp; updates</span> → <span class="menu">About &amp; updates</span>.</li>
+  <li>Don't uninstall Vesper to update it. That deletes your settings, and you'd have to do steps 2 and 3 again.</li>
+</ul>
+
+<h2>Good to know</h2>
+<table>
+  <tr><th>To</th><th>Do this</th></tr>
+  <tr><td>Open Fire TV's own settings</td><td>Vesper's gear → <strong>System settings</strong>. Press Home to come back.</td></tr>
+  <tr><td>Speed up a slow TV</td><td>Vesper's gear → <strong>Device &amp; remote</strong> → <strong>Close background apps</strong>. Press the middle button each time <strong>Force stop</strong> is highlighted. Back stops it.</td></tr>
+  <tr><td>Free up space</td><td>On the same page: <strong>Clear caches</strong>.</td></tr>
+  <tr><td>Fill "Continue watching"</td><td>It shows what your apps share, such as Nuvio and CloudStream. Some apps, like Stremio, don't share anything.</td></tr>
+</table>
+
+<h2>If something goes wrong</h2>
+<table>
+  <tr><th>What you see</th><th>What to do</th></tr>
+  <tr><td>"Couldn't connect to the Fire TV"</td><td>Check that ADB debugging is on, the IP address is right (it can change), and the computer and TV are on the same Wi-Fi, not a guest network. Turn off any VPN. Then look at the TV for the question and choose OK.</td></tr>
+  <tr><td>The TV never asks to allow debugging</td><td>Turn ADB debugging off and on again, then paste the line again.</td></tr>
+  <tr><td>Home opens Amazon's screen</td><td>Do step 2 again. This can happen after Vesper was force-stopped.</td></tr>
+  <tr><td>Home shows Amazon's screen for about 5 seconds first</td><td>On Amazon's home screen, open the list of all your apps, highlight <strong>Vesper Home</strong>, press the <strong>Menu</strong> button (three lines) and choose <strong>Move to front</strong>.</td></tr>
+  <tr><td>"App not installed"</td><td>Another copy of Vesper is on the TV. Uninstall it, then try again.</td></tr>
+  <tr><td>A message with a command starting <code>adb shell</code></td><td>A permission is missing. Do step 2 again.</td></tr>
+  <tr><td>No pictures after adding the key</td><td>Wait a minute, then press Home. If it stays empty, check the key in the setup checklist.</td></tr>
+</table>
+
+<h2 id="phone">Without a computer</h2>
+<p>This takes longer and needs an <strong>Android phone</strong>. The app download below is tested; the phone part hasn't been, so use a computer if you can.</p>
+<ol>
+  <li>Do step 1.</li>
+  <li>On the TV, install <strong>Downloader</strong> (the orange app by AFTVnews) from the Appstore.</li>
+  <li>In <span class="menu">Developer options</span> → <span class="menu">Install unknown apps</span>, turn on <strong>Downloader</strong>.</li>
+  <li>Open Downloader, select the box at the top, type this code and press <strong>Next</strong> (the Play/Pause button):<br><span class="code">8045425</span></li>
+  <li>Choose <strong>Install</strong>. When it's done, choose <strong>Delete</strong> to remove the downloaded file.</li>
+  <li>On the phone, install an ADB app such as <strong>Bugjaeger</strong> from the Play Store, and connect to the TV's IP address, port <code>5555</code>. Choose OK on the TV.</li>
+  <li>In that app's shell, run these five lines, one at a time:</li>
+</ol>
+<pre>pm grant com.vesper.home android.permission.WRITE_SECURE_SETTINGS
+appops set com.vesper.home GET_USAGE_STATS allow
+appops set com.vesper.home REQUEST_INSTALL_PACKAGES allow
+settings put secure enabled_accessibility_services com.vesper.home/com.vesper.home.HomeButtonService
+settings put secure accessibility_enabled 1</pre>
+<p>Then go on with step 3. The fourth line switches off any other accessibility service that's on; the computer way keeps them.</p>
+
+<h2>Removing Vesper</h2>
+<p>Vesper's <span class="menu">gear</span> → <span class="menu">Device &amp; remote</span> → <span class="menu">Uninstall Vesper</span>. Amazon's home screen comes back.</p>
+
+<p><small>An unofficial copy of the free, open-source <a href="https://github.com/KC900/vesper-home">Vesper Home</a>, changed to work on Fire TV. Not made or supported by Amazon or by Vesper's developer. <a href="https://github.com/rusty562/vesper-firetv">Source and downloads</a> (GPL-3.0). The setup line downloads Google's ADB tool, which has <a href="https://developer.android.com/tools/releases/platform-tools">its own terms</a>, and deletes it afterwards.</small></p>
+
+</body>
+</html>
