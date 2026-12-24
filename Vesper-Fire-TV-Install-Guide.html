@@ -73,6 +73,15 @@
 </ol>
 <p class="see"><strong>Now press Home on the remote.</strong> Vesper should open. If the computer says STOPPED instead, it also says what to fix. Fix it and paste the same line again; running it twice does no harm.</p>
 
+<h3>If Home is slow</h3>
+<p>Open another app and press <strong>Home</strong>. Vesper should come up in 1 to 2 seconds. If Amazon's screen stays for about 5 seconds first, do this once:</p>
+<ol>
+  <li>Press Home, and while Amazon's screen is showing, go to <span class="menu">Your Apps &amp; Channels</span> and open the full list. If Vesper opens before you get there, press Home and try again.</li>
+  <li>Highlight <strong>Vesper Home</strong> and press the <strong>Menu</strong> button (three lines).</li>
+  <li>Choose <span class="menu">Move to front</span>, then press Home to test it.</li>
+</ol>
+<p>Why: some Fire TVs make apps wait 5 seconds after a Home press. Vesper avoids the wait only when it's in the top row of your apps. Leave it there.</p>
+
 <h2><span class="step">Step 3.</span> Add pictures and film details</h2>
 <p>Vesper gets its artwork from TMDB, a free film database. You need a free key from them.</p>
 <ol>
@@ -113,7 +122,7 @@
   <tr><td>"Couldn't connect to the Fire TV"</td><td>Check that ADB debugging is on, the IP address is right (it can change), and the computer and TV are on the same Wi-Fi, not a guest network. Turn off any VPN. Then look at the TV for the question and choose OK.</td></tr>
   <tr><td>The TV never asks to allow debugging</td><td>Turn ADB debugging off and on again, then paste the line again.</td></tr>
   <tr><td>Home opens Amazon's screen</td><td>Do step 2 again. This can happen after Vesper was force-stopped.</td></tr>
-  <tr><td>Home shows Amazon's screen for about 5 seconds first</td><td>On Amazon's home screen, open the list of all your apps, highlight <strong>Vesper Home</strong>, press the <strong>Menu</strong> button (three lines) and choose <strong>Move to front</strong>.</td></tr>
+  <tr><td>Home shows Amazon's screen for about 5 seconds first</td><td>Move Vesper to the front of your apps: see <strong>If Home is slow</strong> in step 2.</td></tr>
   <tr><td>"App not installed"</td><td>Another copy of Vesper is on the TV. Uninstall it, then try again.</td></tr>
   <tr><td>A message with a command starting <code>adb shell</code></td><td>A permission is missing. Do step 2 again.</td></tr>
   <tr><td>No pictures after adding the key</td><td>Wait a minute, then press Home. If it stays empty, check the key in the setup checklist.</td></tr>
