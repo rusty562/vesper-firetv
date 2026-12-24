@@ -1,0 +1,1792 @@
+{
+ "revision": 1,
+ "required": [
+  "fire-tv",
+  "fork-updates"
+ ],
+ "files": [
+  "launcher/src/com/vesper/home/CacheSweep.java",
+  "launcher/src/com/vesper/home/FireAdb.java",
+  "launcher/src/com/vesper/home/FireHome.java",
+  "launcher/src/com/vesper/home/FireHooks.java",
+  "launcher/src/com/vesper/home/FireText.java",
+  "launcher/src/com/vesper/home/FireUpdates.java"
+ ],
+ "edits": [
+  {
+   "change": "fire-tv",
+   "file": "launcher/AndroidManifest.xml",
+   "before": [
+    "    <uses-permission android:name=\"android.permission.REQUEST_DELETE_PACKAGES\" />",
+    "    <!-- Bedtime and the sleep timer on time on Android 12 and 13 (GitHub #8): Alarms & reminders, which those give when",
+    "         asked. Android 14 and newer keep it off unless you allow it by hand, so Vesper doesn't ask there (see Sleep.exact). -->",
+    "    <uses-permission android:name=\"android.permission.SCHEDULE_EXACT_ALARM\" android:maxSdkVersion=\"33\" />"
+   ],
+   "old": [],
+   "new": [
+    "    <!-- Fire TV: lets Vesper apply its settings tweaks directly (granted once over adb) -->",
+    "    <uses-permission android:name=\"android.permission.WRITE_SECURE_SETTINGS\" />"
+   ],
+   "after": [
+    "    <queries>",
+    "        <intent>",
+    "            <action android:name=\"android.intent.action.MAIN\" />",
+    "        </intent>"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/res/values/strings.xml",
+   "before": [
+    "    <!-- Weather location in Settings: Automatic finds the city by itself -->",
+    "    <string name=\"wx_automatic\">Automatic</string>",
+    "    <string name=\"wx_no_location\">Couldn\\'t find location — set city</string>",
+    "    <string name=\"wx_service_down\">Weather service unreachable</string>"
+   ],
+   "old": [],
+   "new": [
+    "    <!-- Fire TV fork: Android's Accessibility screen shows this in place of a11y_desc, since this copy reads two Fire TV screens -->",
+    "    <string name=\"a11y_desc_firetv\">Lets the remote\\'s Home button open Vesper Home and does the jobs you give it in Vesper\\'s settings, such as remote buttons and the sleep timer. On Fire TV it also reads two screens: App info pages, to highlight Force stop when you close apps one by one, and, on Fire OS 7, Fire TV Settings, to notice when you leave.</string>"
+   ],
+   "after": [
+    "</resources>"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/res/xml/home_button_service.xml",
+   "before": [
+    "<?xml version=\"1.0\" encoding=\"utf-8\"?>",
+    "<accessibility-service xmlns:android=\"http://schemas.android.com/apk/res/android\""
+   ],
+   "old": [
+    "    android:accessibilityEventTypes=\"typeWindowStateChanged\""
+   ],
+   "new": [
+    "    android:accessibilityEventTypes=\"typeWindowStateChanged|typeViewClicked\""
+   ],
+   "after": [
+    "    android:accessibilityFeedbackType=\"feedbackGeneric\"",
+    "    android:accessibilityFlags=\"flagRequestFilterKeyEvents\"",
+    "    android:canRequestFilterKeyEvents=\"true\"",
+    "    android:canRetrieveWindowContent=\"false\""
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/res/xml/home_button_service.xml",
+   "before": [
+    "    android:accessibilityEventTypes=\"typeWindowStateChanged\"",
+    "    android:accessibilityFeedbackType=\"feedbackGeneric\"",
+    "    android:accessibilityFlags=\"flagRequestFilterKeyEvents\"",
+    "    android:canRequestFilterKeyEvents=\"true\""
+   ],
+   "old": [
+    "    android:canRetrieveWindowContent=\"false\""
+   ],
+   "new": [
+    "    android:canRetrieveWindowContent=\"true\""
+   ],
+   "after": [
+    "    android:notificationTimeout=\"0\"",
+    "    android:description=\"@string/a11y_desc\" />"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/res/xml/home_button_service.xml",
+   "before": [
+    "    android:accessibilityFlags=\"flagRequestFilterKeyEvents\"",
+    "    android:canRequestFilterKeyEvents=\"true\"",
+    "    android:canRetrieveWindowContent=\"false\"",
+    "    android:notificationTimeout=\"0\""
+   ],
+   "old": [
+    "    android:description=\"@string/a11y_desc\" />"
+   ],
+   "new": [
+    "    android:description=\"@string/a11y_desc_firetv\" />"
+   ],
+   "after": [],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/src/com/vesper/home/AdbLocal.java",
+   "before": [
+    "            OKAY = 0x59414b4f, STLS = 0x534c5453, CLSE = 0x45534c43, WRTE = 0x45545257;",
+    "    private static final byte[] SHA1_PREFIX = {0x30, 0x21, 0x30, 0x09, 0x06, 0x05, 0x2b, 0x0e, 0x03, 0x02, 0x1a, 0x05, 0x00, 0x04, 0x14};",
+    "    /** Result of the last attempt, for the UI. */",
+    "    static volatile String state = \"idle\"; // idle, waiting (approval on screen), ok, off (port closed), denied"
+   ],
+   "old": [],
+   "new": [
+    "    /** Fire TV fork: the address to connect to. Fire OS refuses loopback, so FireAdb also tries the box's own address. */",
+    "    static String host = \"127.0.0.1\";",
+    ""
+   ],
+   "after": [
+    "    static String exec(Context c, String cmd) { return exec(c, cmd, true); }",
+    "    /** {@code ask} false: where debugging hasn't been allowed for Vesper yet, give up instead of asking on screen (1.8.0). */",
+    "    static String exec(Context c, String cmd, boolean ask) { return exec(c, 5555, null, cmd, ask); }",
+    "    /** {@code own}: the key to show (null: Vesper's saved one). {@code port}: Wireless debugging has its own, over TLS. */"
+   ],
+   "blank_above": true
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/src/com/vesper/home/AdbLocal.java",
+   "before": [
+    "    /** Result of the last attempt, for the UI. */",
+    "    static volatile String state = \"idle\"; // idle, waiting (approval on screen), ok, off (port closed), denied",
+    "    static String exec(Context c, String cmd) { return exec(c, cmd, true); }",
+    "    /** {@code ask} false: where debugging hasn't been allowed for Vesper yet, give up instead of asking on screen (1.8.0). */"
+   ],
+   "old": [
+    "    static String exec(Context c, String cmd, boolean ask) { return exec(c, 5555, null, cmd, ask); }"
+   ],
+   "new": [
+    "    static String exec(Context c, String cmd, boolean ask) { return FireAdb.exec(c, cmd, ask); } // Fire TV fork"
+   ],
+   "after": [
+    "    /** {@code own}: the key to show (null: Vesper's saved one). {@code port}: Wireless debugging has its own, over TLS. */",
+    "    static synchronized String exec(Context c, int port, KeyPair own, String cmd, boolean ask) {",
+    "        state = \"idle\"; // this attempt's own answer: an earlier prompt on screen doesn't stay \"waiting\" (sweep, 21 Dec)",
+    "        Socket s = new Socket();"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/src/com/vesper/home/AdbLocal.java",
+   "before": [
+    "    static synchronized String exec(Context c, int port, KeyPair own, String cmd, boolean ask) {",
+    "        state = \"idle\"; // this attempt's own answer: an earlier prompt on screen doesn't stay \"waiting\" (sweep, 21 Dec)",
+    "        Socket s = new Socket();",
+    "        try {"
+   ],
+   "old": [
+    "            s.connect(new InetSocketAddress(\"127.0.0.1\", port), 1500);"
+   ],
+   "new": [
+    "            s.connect(new InetSocketAddress(host, port), 1500); // Fire TV fork: host"
+   ],
+   "after": [
+    "            s.setSoTimeout(10000);",
+    "            DataInputStream in = new DataInputStream(s.getInputStream());",
+    "            OutputStream out = s.getOutputStream();",
+    "            KeyPair kp = own != null ? own : keys(c);"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/src/com/vesper/home/Apps.java",
+   "before": [
+    "            return false;",
+    "        }",
+    "    }",
+    "    static boolean start(Context c, Intent i) {"
+   ],
+   "old": [],
+   "new": [
+    "        FireHooks.beforeStart(i); // Fire TV fork"
+   ],
+   "after": [
+    "        // Fire OS (seen on 8) opens its settings through Amazon's home screen, and Back ended there. Asked for by name, Back",
+    "        // is Vesper again. Other TVs don't have this page and go on with the ordinary request.",
+    "        if (Settings.ACTION_SETTINGS.equals(i.getAction()) && start(c, new Intent().setClassName(\"com.amazon.tv.launcher\",",
+    "                \"com.amazon.tv.launcher.ui.MainSettingsActivity\").addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK))) return true;"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "source-badge",
+   "file": "launcher/src/com/vesper/home/HomeActivity.java",
+   "before": [
+    "                fill.setScaleX(it.progress());",
+    "                bar.addView(fill, new FrameLayout.LayoutParams(U.MATCH, U.MATCH));",
+    "                thumb.addView(bar, U.flp(U.MATCH, V.dp(2.5f), Gravity.BOTTOM));",
+    "            }"
+   ],
+   "old": [],
+   "new": [
+    "            final View sourceBadge = FireHooks.sourceBadge(this, thumb, it.pkg); // Fire TV fork"
+   ],
+   "after": [
+    "            p.addView(thumb, new LinearLayout.LayoutParams(V.dp(66), V.dp(42)));",
+    "            LinearLayout tx = U.col(this);",
+    "            TextView t = V.text(this, it.title, 12, 700, V.TEXT);",
+    "            t.setShadowLayer(V.dpf(4), 0, V.dpf(1), 0xB3000000);"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "source-badge",
+   "file": "launcher/src/com/vesper/home/HomeActivity.java",
+   "before": [
+    "            tx.addView(t, new LinearLayout.LayoutParams(tw, U.WRAP));",
+    "            tx.addView(s, lp(tw, U.WRAP, 0, 3, 0, 0));",
+    "            p.addView(tx, lp(U.WRAP, U.WRAP, 10, 0, 0, 0));",
+    "            p.setOnFocusChangeListener((v, has) -> {"
+   ],
+   "old": [],
+   "new": [
+    "                if (sourceBadge != null) sourceBadge.setVisibility(has ? View.VISIBLE : View.GONE);"
+   ],
+   "after": [
+    "                styleCw(p, has);",
+    "                glideFocus(p, has);",
+    "                V.marquee(t, has);",
+    "                V.marquee(s, has);"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "wide-icons",
+   "file": "launcher/src/com/vesper/home/HomeActivity.java",
+   "before": [
+    "            count++;",
+    "            ImageView ic = V.image(this, ImageView.ScaleType.CENTER_CROP);",
+    "            ic.setImageDrawable(a.icon);",
+    "            ic.setBackground(V.shape(0x22FFFFFF, 10, 0));"
+   ],
+   "old": [],
+   "new": [
+    "            FireHooks.fitWideIcon(ic, a.icon); // Fire TV fork"
+   ],
+   "after": [
+    "            FrameLayout item = dockIconWrap(ic, a.label, this::restoreSpotlightIfNeeded);",
+    "            item.setTag(DOCK_TAG + a.pkg);",
+    "            if (a.pkg.equals(movingPkg)) { markMoving(item); movingFound = true; }",
+    "            item.setOnClickListener(v -> Apps.launch(this, a));"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "prefer-nuvio",
+   "file": "launcher/src/com/vesper/home/HomeActivity.java",
+   "before": [
+    "    /** Continue watching as Home shows it, for the active profile: read, looked up, tidied, and without hidden titles. */",
+    "    static Nuvio.Result readContinue(Context app, String from, boolean fill) {",
+    "        Nuvio.Result r = Nuvio.load(app, from, fill);",
+    "        Streaming.classify(app, r.continueWatching);"
+   ],
+   "old": [],
+   "new": [
+    "        FireHooks.preferNuvioCopy(r.continueWatching, U.nuvioPkg(app)); // Fire TV fork"
+   ],
+   "after": [
+    "        tidyContinue(r.continueWatching);",
+    "        filterHiddenCw(r.continueWatching, parseHiddenCw(U.prefs(app).getString(U.P_CW_HIDDEN, \"\")));",
+    "        Profiles.filterCwForActive(app, r.continueWatching);",
+    "        return r;"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/src/com/vesper/home/HomeButtonService.java",
+   "before": [
+    "    private static final String[][] STOCK_HOME_SCREENS = {",
+    "            {\"com.google.android.tvlauncher\", \"MainActivity\"},        // Android TV",
+    "            {\"com.google.android.apps.tv.launcherx\", \"HomeActivity\"}, // Google TV",
+    "    };"
+   ],
+   "old": [],
+   "new": [
+    "    /** Fire TV: Amazon's launcher. Its main screen is HomeActivity, HomeActivity_vNext, ... depending on Fire OS. */",
+    "    private static final String AMAZON_LAUNCHER = \"com.amazon.tv.launcher\";",
+    "    /** Right after boot this service may connect only after the stock home screen is already up: take over then. */",
+    "    private static final long BOOT_TAKEOVER_MS = 5 * 60_000L;",
+    "    /**",
+    "     * Fire OS 8 opens Settings (and some other screens) by bringing Amazon's home screen up for a moment first,",
+    "     * then its settings screen on top. Taking over at once would cancel Settings, so wait this long and only",
+    "     * take over if Amazon's home screen is still the last window that came up.",
+    "     */",
+    "    private static final long AMAZON_SETTLE_MS = 800;",
+    "    /** Fire OS 7 doesn't announce Home to apps, so every press waits this long; Settings is told apart by its panel. */",
+    "    private static final long AMAZON_SETTLE_7_MS = 300;",
+    "    private String lastWinPkg, lastWinCls;",
+    "    private volatile boolean settingsHeld; // Fire OS 7: Amazon's Settings panel is open, don't take over",
+    "    private boolean settingsSeen;",
+    "    private long settingsHeldAt;",
+    "    private volatile boolean guided; // \"Close apps one by one\" is walking through App info pages",
+    "    /** The window before Amazon's home screen came up: Amazon's settings means you pressed Back out of them. */",
+    "    private String prevWinPkg, prevWinCls;",
+    "    /** Fire OS handles Home itself and only announces it (CLOSE_SYSTEM_DIALOGS, reason \"homekey\"). */",
+    "    private long homeKeyAt;",
+    "    private static final String FIRE_HOME_PRESSED = \"com.amazon.tv.devicecontrol.HOME_PRESSED\";",
+    "    private boolean homeRxOn;",
+    "    private final BroadcastReceiver homeRx = new BroadcastReceiver() {",
+    "        @Override public void onReceive(Context c, Intent i) {",
+    "            boolean home = FIRE_HOME_PRESSED.equals(i.getAction()) || \"homekey\".equals(i.getStringExtra(\"reason\"));",
+    "            android.util.Log.i(TAG, \"broadcast \" + i.getAction() + \" reason=\" + i.getStringExtra(\"reason\"));",
+    "            if (home) homeKeyAt = SystemClock.elapsedRealtime();",
+    "        }",
+    "    };",
+    "    private boolean homeJustPressed() {",
+    "        return homeKeyAt != 0 && SystemClock.elapsedRealtime() - homeKeyAt < 2000;",
+    "    }",
+    "    private final Runnable amazonTakeover = () -> {",
+    "        if (guided || settingsHeld) return;",
+    "        if (AMAZON_LAUNCHER.equals(lastWinPkg) && lastWinCls != null && lastWinCls.contains(\"HomeActivity\")) {",
+    "            if (FireHome.needed() && settingsPanelUp()) { // Fire OS 7: the remote's Settings button, not Home",
+    "                holdForSettings(); // its watch, a moment later, sees which kind of panel it is",
+    "                return;",
+    "            }",
+    "            if (homeJustPressed() || !leftAmazonSettings() || !resumeVesper()) takeOver();",
+    "            else if (FireHome.needed()) checkStillAmazon();",
+    "        }",
+    "    };",
+    "",
+    "    /** Fire OS 7 drops \"bring back\" without a word right after Home was pressed: then Vesper's Home. */",
+    "    private final Runnable stillAmazon = () -> {",
+    "        if (!guided && !settingsHeld && AMAZON_LAUNCHER.equals(lastWinPkg)) takeOver();",
+    "    };",
+    "",
+    "    /** The tile was pressed, but Amazon's home screen is still up: the plain way. */",
+    "    private final Runnable tileMissed = () -> {",
+    "        if (!guided && !settingsHeld && AMAZON_LAUNCHER.equals(lastWinPkg)) openVesper();",
+    "    };",
+    "",
+    "    private void checkStillAmazon() { main.postDelayed(stillAmazon, 500); }",
+    "",
+    "    private boolean settingsPanelUp() {",
+    "        try {",
+    "            android.view.accessibility.AccessibilityNodeInfo root = getRootInActiveWindow();",
+    "            return root != null && root.getPackageName() != null && AMAZON_LAUNCHER.contentEquals(root.getPackageName())",
+    "                    && (showing(root, \"settings_search_input\") || onSettingsTab(root));",
+    "        } catch (Throwable t) {",
+    "            return false;",
+    "        }",
+    "    }",
+    "",
+    "    /** Vesper over Amazon's home screen: on Fire OS 7 by its tile there, so Android doesn't hold it back for 5 seconds. */",
+    "    private void takeOver() {",
+    "        if (!FireHome.needed()) { openVesper(); return; }",
+    "        settingsHeld = false;",
+    "        main.removeCallbacks(settingsWatch);",
+    "        main.removeCallbacks(tileAgain);",
+    "        tileTries = 0;",
+    "        tryTile();",
+    "    }",
+    "",
+    "    private int tileTries;",
+    "    private final Runnable tileAgain = () -> {",
+    "        if (!guided && !settingsHeld && AMAZON_LAUNCHER.equals(lastWinPkg)) tryTile();",
+    "    };",
+    "",
+    "    /** Amazon's row of apps can take a moment to be drawn: looks for the tile a few times before the plain way. */",
+    "    private void tryTile() {",
+    "        android.view.accessibility.AccessibilityNodeInfo root = getRootInActiveWindow();",
+    "        boolean amazon = root != null && root.getPackageName() != null && AMAZON_LAUNCHER.contentEquals(root.getPackageName());",
+    "        if (amazon && FireHome.pressTile(root, getApplicationInfo().loadLabel(getPackageManager()).toString())) {",
+    "            main.removeCallbacks(tileMissed);",
+    "            main.postDelayed(tileMissed, 1000);",
+    "        } else if (++tileTries < 5) main.postDelayed(tileAgain, 150);",
+    "        else openVesper();",
+    "    }",
+    "",
+    "    /**",
+    "     * Brings Vesper back exactly as it was (Vesper's settings still open, same row), the way Back from another",
+    "     * app returns to a normal home screen. The Home intent would reset it to the top of Home instead.",
+    "     */",
+    "    private boolean leftAmazonSettings() {",
+    "        if (prevWinPkg == null || prevWinCls == null) return false;",
+    "        if (prevWinPkg.startsWith(\"com.amazon.tv.settings\")) return true;",
+    "        return prevWinPkg.equals(AMAZON_LAUNCHER) && prevWinCls.contains(\"Settings\");",
+    "    }",
+    "",
+    "    private boolean resumeVesper() {",
+    "        try {",
+    "            android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);",
+    "            if (am == null) return false;",
+    "            // Vesper's settings run in a task of their own (Home's task is a home task), so bring back whichever",
+    "            // Vesper task was used last: getAppTasks lists the most recent first.",
+    "            for (android.app.ActivityManager.AppTask t : am.getAppTasks()) {",
+    "                android.app.ActivityManager.RecentTaskInfo info = t.getTaskInfo();",
+    "                if (info == null || info.numActivities <= 0) continue;",
+    "                android.util.Log.i(TAG, \"Amazon home came up: resuming Vesper at \" + info.topActivity);",
+    "                t.moveToFront();",
+    "                return true;",
+    "            }",
+    "        } catch (Throwable ignored) {}",
+    "        return false;",
+    "    }"
+   ],
+   "after": [
+    "    /** A second Home press starting this soon after the first one ended opens recent apps. */",
+    "    private static final long DOUBLE_PRESS_MS = 280;",
+    "    private long netflixKeyAt;          // when the Netflix button was last pressed (uptime ms)",
+    "    private int bounces;                // how often we've sent you back since that press"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/src/com/vesper/home/HomeButtonService.java",
+   "before": [
+    "    static boolean recents() {",
+    "        HomeButtonService s = live;",
+    "        return s != null && s.performGlobalAction(GLOBAL_ACTION_RECENTS);",
+    "    }"
+   ],
+   "old": [],
+   "new": [
+    "    // ------------------------------------------------------------------ Close apps one by one (Fire TV)",
+    "    // Fire OS ignores any click or tap an app makes on Force stop, and lets no app close another. What's left:",
+    "    // open each app's App info page with Force stop highlighted, you press Select, and the next app comes up.",
+    "    // Only Fire OS's own App info page is read, and only to find Force stop and the app's name on it.",
+    "",
+    "    private static volatile HomeButtonService instance;",
+    "    private static final String FIRE_SETTINGS = \"com.amazon.tv.settings.v2\";",
+    "    private java.util.List<String> guidePkgs;",
+    "    private int guideAt;",
+    "    private String guideLabel;",
+    "    private Runnable guideDone;",
+    "    private long guideOpenedAt;",
+    "",
+    "    /** True on Fire TV when this service is running and may read the App info page. */",
+    "    static boolean canGuide() {",
+    "        HomeButtonService s = instance;",
+    "        if (s == null || !s.isFireTv()) return false;",
+    "        try {",
+    "            return (s.getServiceInfo().getCapabilities()",
+    "                    & android.accessibilityservice.AccessibilityServiceInfo.CAPABILITY_CAN_RETRIEVE_WINDOW_CONTENT) != 0;",
+    "        } catch (Throwable t) {",
+    "            return false;",
+    "        }",
+    "    }",
+    "",
+    "    static boolean startGuide(java.util.List<String> pkgs, Runnable done) {",
+    "        HomeButtonService s = instance;",
+    "        if (s == null || s.guided || pkgs.isEmpty()) return false;",
+    "        s.guided = true;",
+    "        s.guidePkgs = new java.util.ArrayList<>(pkgs);",
+    "        s.guideAt = 0;",
+    "        s.guideDone = done;",
+    "        s.main.post(s::guideOpen);",
+    "        return true;",
+    "    }",
+    "",
+    "    private void guideOpen() {",
+    "        if (!guided) return;",
+    "        if (guideAt >= guidePkgs.size()) { guideFinish(); return; }",
+    "        String pkg = guidePkgs.get(guideAt);",
+    "        guideLabel = pkg;",
+    "        try {",
+    "            guideLabel = String.valueOf(getPackageManager().getApplicationLabel(getPackageManager().getApplicationInfo(pkg, 0)));",
+    "        } catch (Throwable ignored) {}",
+    "        try {",
+    "            startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,",
+    "                    android.net.Uri.fromParts(\"package\", pkg, null))",
+    "                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION));",
+    "        } catch (Throwable t) {",
+    "            guideAt++; main.post(this::guideOpen); return;",
+    "        }",
+    "        guideOpenedAt = SystemClock.uptimeMillis();",
+    "        main.postDelayed(guideFocus, 300);",
+    "    }",
+    "",
+    "    /** Highlights Force stop on this app's page once it's showing (tries for a few seconds). */",
+    "    private final Runnable guideFocus = new Runnable() {",
+    "        @Override public void run() {",
+    "            if (!guided) return;",
+    "            android.view.accessibility.AccessibilityNodeInfo item = forceStopItem();",
+    "            if (item != null) {",
+    "                boolean ok = item.isFocused() || item.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_FOCUS);",
+    "                if (!ok && SystemClock.uptimeMillis() - guideOpenedAt < 5000) { main.postDelayed(this, 250); return; }",
+    "                android.util.Log.i(TAG, \"guide: \" + guideLabel + \" Force stop highlighted=\" + ok);",
+    "                return;",
+    "            }",
+    "            if (SystemClock.uptimeMillis() - guideOpenedAt < 5000) main.postDelayed(this, 200);",
+    "            else { android.util.Log.w(TAG, \"guide: no App info page for \" + guideLabel); guideAt++; guideOpen(); }",
+    "        }",
+    "    };",
+    "",
+    "    /** Force stop's list item on the App info page for the app being closed now, or null. */",
+    "    private android.view.accessibility.AccessibilityNodeInfo forceStopItem() {",
+    "        android.view.accessibility.AccessibilityNodeInfo root = getRootInActiveWindow();",
+    "        if (root == null || root.getPackageName() == null || !FIRE_SETTINGS.equals(root.getPackageName().toString())) return null;",
+    "        boolean right = false;",
+    "        for (android.view.accessibility.AccessibilityNodeInfo t : root.findAccessibilityNodeInfosByViewId(FIRE_SETTINGS + \":id/left_pane_title\")) {",
+    "            if (t.getText() != null && guideLabel.contentEquals(t.getText())) right = true;",
+    "        }",
+    "        if (!right) return null;",
+    "        for (android.view.accessibility.AccessibilityNodeInfo t : root.findAccessibilityNodeInfosByText(\"Force stop\")) {",
+    "            if (t.getText() == null || !\"Force stop\".contentEquals(t.getText())) continue;",
+    "            android.view.accessibility.AccessibilityNodeInfo n = t;",
+    "            while (n != null && !n.isFocusable()) n = n.getParent();",
+    "            if (n != null) return n;",
+    "        }",
+    "        return null;",
+    "    }",
+    "",
+    "    /** Called for every window and click event while guiding. */",
+    "    private void guideEvent(AccessibilityEvent e, String pkg, String cls) {",
+    "        if (e.getEventType() == AccessibilityEvent.TYPE_VIEW_CLICKED) {",
+    "            if (!FIRE_SETTINGS.equals(pkg)) return;",
+    "            // Only a click on the Force stop item itself: its one title is \"Force stop\" (the whole list has several).",
+    "            boolean forceStop = false;",
+    "            android.view.accessibility.AccessibilityNodeInfo src = e.getSource();",
+    "            if (src != null) {",
+    "                java.util.List<android.view.accessibility.AccessibilityNodeInfo> titles =",
+    "                        src.findAccessibilityNodeInfosByViewId(FIRE_SETTINGS + \":id/action_title\");",
+    "                forceStop = titles != null && titles.size() == 1 && titles.get(0).getText() != null",
+    "                        && \"Force stop\".contentEquals(titles.get(0).getText());",
+    "            } else if (e.getText() != null && e.getText().size() == 1) {",
+    "                forceStop = \"Force stop\".contentEquals(e.getText().get(0));",
+    "            }",
+    "            if (forceStop) {",
+    "                android.util.Log.i(TAG, \"guide: closed \" + guideLabel);",
+    "                guideAt++;",
+    "                main.removeCallbacks(guideFocus);",
+    "                main.postDelayed(this::guideOpen, 350);",
+    "            }",
+    "            return;",
+    "        }",
+    "        // You left the App info pages (Back, Home or another app): stop guiding, nothing more is opened.",
+    "        if (SystemClock.uptimeMillis() - guideOpenedAt > 1500 && !FIRE_SETTINGS.equals(pkg)",
+    "                && !(pkg.equals(AMAZON_LAUNCHER)) && !pkg.equals(getPackageName())) {",
+    "            android.util.Log.i(TAG, \"guide: left for \" + pkg + \", stopping\");",
+    "            guideStop();",
+    "        } else if (SystemClock.uptimeMillis() - guideOpenedAt > 1500 && pkg.equals(getPackageName())) {",
+    "            guideStop();",
+    "        }",
+    "    }",
+    "",
+    "    private void guideFinish() {",
+    "        guideStop();",
+    "        if (!resumeVesper()) openVesper();",
+    "    }",
+    "",
+    "    private void guideStop() {",
+    "        if (!guided) return;",
+    "        guided = false;",
+    "        main.removeCallbacks(guideFocus);",
+    "        Runnable d = guideDone;",
+    "        guideDone = null;",
+    "        if (d != null) main.post(d);",
+    "    }",
+    "",
+    "    // ------------------------------------------------------------------ Settings inside Amazon's home (Fire OS 7)",
+    "    // There, Fire TV Settings is a panel of Amazon's home screen, which Vesper otherwise replaces. When Vesper",
+    "    // itself asks for Settings, it holds back until the panel's search box is gone (you pressed Home).",
+    "",
+    "    private static final String LAUNCHER_ID = AMAZON_LAUNCHER + \":id/\";",
+    "",
+    "    static void holdForSettings() {",
+    "        HomeButtonService s = instance;",
+    "        if (s == null || !s.isFireTv()) return;",
+    "        s.settingsHeld = true;",
+    "        s.settingsSeen = false;",
+    "        s.settingsByTab = false;",
+    "        s.settingsHeldAt = SystemClock.uptimeMillis();",
+    "        s.main.removeCallbacks(s.amazonTakeover);",
+    "        s.main.removeCallbacks(s.settingsWatch);",
+    "        s.main.postDelayed(s.settingsWatch, 1000);",
+    "    }",
+    "",
+    "    private boolean showing(android.view.accessibility.AccessibilityNodeInfo root, String id) {",
+    "        java.util.List<android.view.accessibility.AccessibilityNodeInfo> n = root.findAccessibilityNodeInfosByViewId(LAUNCHER_ID + id);",
+    "        return n != null && !n.isEmpty();",
+    "    }",
+    "",
+    "    /** Newer launchers on Fire OS 7 (7.6.8) have no search box in Settings: there it's the gear in the top row, in focus. */",
+    "    private boolean onSettingsTab(android.view.accessibility.AccessibilityNodeInfo root) {",
+    "        java.util.List<android.view.accessibility.AccessibilityNodeInfo> gear = root.findAccessibilityNodeInfosByViewId(LAUNCHER_ID + \"nav_bar_settings\");",
+    "        if (gear != null) for (android.view.accessibility.AccessibilityNodeInfo g : gear) if (g.isFocused()) return true;",
+    "        return false;",
+    "    }",
+    "",
+    "    private boolean settingsByTab; // which of the two it is; its tiles (title_text) are gone once you leave",
+    "",
+    "    private final Runnable settingsWatch = new Runnable() {",
+    "        @Override public void run() {",
+    "            if (!settingsHeld) return;",
+    "            android.view.accessibility.AccessibilityNodeInfo root = getRootInActiveWindow();",
+    "            String pkg = root == null || root.getPackageName() == null ? \"\" : root.getPackageName().toString();",
+    "            boolean waitedLong = SystemClock.uptimeMillis() - settingsHeldAt > 15_000;",
+    "            if (pkg.equals(AMAZON_LAUNCHER)) {",
+    "                if (showing(root, \"settings_search_input\")) { settingsSeen = true; settingsByTab = false; }",
+    "                else if (onSettingsTab(root)) { if (!settingsSeen) settingsByTab = true; settingsSeen = true; }",
+    "                else if (settingsSeen && (settingsByTab ? !showing(root, \"title_text\") : showing(root, \"slim_image\"))",
+    "                        || !settingsSeen && waitedLong) {",
+    "                    android.util.Log.i(TAG, \"left Fire TV Settings: back to Vesper\");",
+    "                    takeOver();",
+    "                    return;",
+    "                }",
+    "            } else if (!pkg.isEmpty() && !pkg.startsWith(\"com.amazon.tv.settings\")",
+    "                    && (settingsSeen && !pkg.startsWith(\"com.amazon\") || waitedLong && pkg.equals(getPackageName()))) {",
+    "                settingsHeld = false; // you're in an app, or Settings never came up",
+    "                return;",
+    "            }",
+    "            main.postDelayed(this, 700);",
+    "        }",
+    "    };",
+    ""
+   ],
+   "after": [
+    "    @Override protected void onServiceConnected() {",
+    "        android.util.Log.i(TAG, \"connected\");",
+    "        live = this;",
+    "        loadRemap();"
+   ],
+   "blank_above": true
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/src/com/vesper/home/HomeButtonService.java",
+   "before": [
+    "        HomeButtonService s = live;",
+    "        return s != null && s.performGlobalAction(GLOBAL_ACTION_RECENTS);",
+    "    }",
+    "    @Override protected void onServiceConnected() {"
+   ],
+   "old": [],
+   "new": [
+    "        instance = this;",
+    "        CacheSweep.restore(this); // a cache sweep cut short by a restart"
+   ],
+   "after": [
+    "        android.util.Log.i(TAG, \"connected\");",
+    "        live = this;",
+    "        loadRemap();",
+    "        try {"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/src/com/vesper/home/HomeButtonService.java",
+   "before": [
+    "                registerReceiver(screenRx, f);",
+    "                screenRxOn = true;",
+    "            } catch (Throwable ignored) {}",
+    "        }"
+   ],
+   "old": [],
+   "new": [
+    "        if (!homeRxOn && isFireTv()) {",
+    "            try {",
+    "                IntentFilter hf = new IntentFilter(Intent.ACTION_CLOSE_SYSTEM_DIALOGS);",
+    "                hf.addAction(FIRE_HOME_PRESSED);",
+    "                registerReceiver(homeRx, hf);",
+    "                homeRxOn = true;",
+    "                android.util.Log.i(TAG, \"listening for Home presses\");",
+    "            } catch (Throwable t) {",
+    "                android.util.Log.w(TAG, \"no Home-press broadcast: \" + t);",
+    "            }",
+    "        }"
+   ],
+   "after": [
+    "        if (!hdmiRxOn) {",
+    "            // On its own: HDMI_PLUGGED is a hidden action. Where a ROM doesn't list it as a system-only broadcast,",
+    "            // Android 14+ refuses an unflagged registration, and that must not cost the screen on/off one above.",
+    "            // Not exported: only Android itself (and Vesper) can send it to us."
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/src/com/vesper/home/HomeButtonService.java",
+   "before": [
+    "                hdmiRxOn = true;",
+    "            } catch (Throwable t) {",
+    "                android.util.Log.w(TAG, \"no HDMI events: \" + t.getClass().getSimpleName());",
+    "            }"
+   ],
+   "old": [],
+   "new": [
+    "        }",
+    "        // Fire TV has no default-home chooser, so after a reboot Amazon's home screen comes up first, often",
+    "        // before this service is connected to see it. Shortly after boot, open Vesper as soon as we are running.",
+    "        if (isFireTv() && SystemClock.elapsedRealtime() < BOOT_TAKEOVER_MS) {",
+    "            android.util.Log.i(TAG, \"Fire TV just booted: opening Vesper\");",
+    "            main.postDelayed(this::openVesper, 1500);"
+   ],
+   "after": [
+    "        }",
+    "        // An update stops Vesper, and Android puts its own home screen in front about a second before this",
+    "        // service is running again, so the \"stock home came up\" event below is missed and the TV stays there.",
+    "        // If Home was on screen when the update came, or Vesper's own \"Install now\" started it, put Home back."
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/src/com/vesper/home/HomeButtonService.java",
+   "before": [
+    "        try {",
+    "            U.prefs(this).unregisterOnSharedPreferenceChangeListener(remapChanged);",
+    "        } catch (Throwable ignored) {}",
+    "        Remap.current = java.util.Collections.emptyMap();"
+   ],
+   "old": [],
+   "new": [
+    "        if (instance == this) instance = null;"
+   ],
+   "after": [
+    "        main.removeCallbacks(onHomeHeld);",
+    "        main.removeCallbacks(pendingHome);",
+    "        main.removeCallbacks(wakeAsk);",
+    "        if (volumeHold != null) volumeHold.stop();"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/src/com/vesper/home/HomeButtonService.java",
+   "before": [
+    "        main.removeCallbacks(onHomeHeld);",
+    "        main.removeCallbacks(pendingHome);",
+    "        main.removeCallbacks(wakeAsk);",
+    "        if (volumeHold != null) volumeHold.stop();"
+   ],
+   "old": [],
+   "new": [
+    "        main.removeCallbacks(amazonTakeover);",
+    "        main.removeCallbacks(stillAmazon);",
+    "        main.removeCallbacks(tileMissed);",
+    "        main.removeCallbacks(tileAgain);",
+    "        if (homeRxOn) {",
+    "            homeRxOn = false;",
+    "            try { unregisterReceiver(homeRx); } catch (Throwable ignored) {}",
+    "        }"
+   ],
+   "after": [
+    "        if (screenRxOn || hdmiRxOn) {",
+    "            // One receiver for both registrations: unregistering it removes both.",
+    "            screenRxOn = false;",
+    "            hdmiRxOn = false;"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/src/com/vesper/home/HomeButtonService.java",
+   "before": [
+    "            // never take the service down over a button",
+    "        }",
+    "    }",
+    "    @Override public void onAccessibilityEvent(AccessibilityEvent e) {"
+   ],
+   "old": [
+    "        if (e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;"
+   ],
+   "new": [],
+   "after": [
+    "        if (e.getPackageName() == null || e.getClassName() == null) return;",
+    "        String pkg = e.getPackageName().toString(), cls = e.getClassName().toString();",
+    "        if (netflixKeyAt != 0) {",
+    "            int after = Remap.afterNetflixButton(pkg, SystemClock.uptimeMillis() - netflixKeyAt, netflixJob, netflixJobDone,"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/src/com/vesper/home/HomeButtonService.java",
+   "before": [
+    "    @Override public void onAccessibilityEvent(AccessibilityEvent e) {",
+    "        if (e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;",
+    "        if (e.getPackageName() == null || e.getClassName() == null) return;",
+    "        String pkg = e.getPackageName().toString(), cls = e.getClassName().toString();"
+   ],
+   "old": [],
+   "new": [
+    "        if (guided) { guideEvent(e, pkg, cls); if (e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return; }",
+    "        if (e.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;"
+   ],
+   "after": [
+    "        if (netflixKeyAt != 0) {",
+    "            int after = Remap.afterNetflixButton(pkg, SystemClock.uptimeMillis() - netflixKeyAt, netflixJob, netflixJobDone,",
+    "                    bounces, quietNetflix());",
+    "            if (after == Remap.AFTER_JOB) { // Netflix came up anyway: the button's job, over it, once"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/src/com/vesper/home/HomeButtonService.java",
+   "before": [
+    "        if (isActivity(pkg, cls)) {",
+    "            lastApp = pkg;",
+    "            lastCls = cls;",
+    "        }"
+   ],
+   "old": [
+    "        if (isStockHomeScreen(pkg, cls)) openVesper();"
+   ],
+   "new": [
+    "        if (!(pkg.equals(lastWinPkg) && cls.equals(lastWinCls))) {",
+    "            prevWinPkg = lastWinPkg;",
+    "            prevWinCls = lastWinCls;",
+    "        }",
+    "        lastWinPkg = pkg;",
+    "        lastWinCls = cls;",
+    "        if (pkg.equals(AMAZON_LAUNCHER) && cls.contains(\"HomeActivity\")) {",
+    "            main.removeCallbacks(amazonTakeover);",
+    "            if (homeJustPressed()) { homeKeyAt = 0; takeOver(); return; } // Home pressed: straight to Vesper's Home",
+    "            main.postDelayed(amazonTakeover, FireHome.needed() ? AMAZON_SETTLE_7_MS : AMAZON_SETTLE_MS);",
+    "        } else if (isStockHomeScreen(pkg, cls)) openVesper();"
+   ],
+   "after": [
+    "    }",
+    "    @Override public void onInterrupt() {}",
+    "    /**",
+    "     * One press: Vesper. Two quick presses: recent apps (without flashing Vesper first). Hold: All apps."
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/src/com/vesper/home/HomeButtonService.java",
+   "before": [
+    "            homeWaitingSecond = true;",
+    "            main.postDelayed(pendingHome, DOUBLE_PRESS_MS);",
+    "        }",
+    "    }"
+   ],
+   "old": [],
+   "new": [
+    "    private boolean isFireTv() {",
+    "        try {",
+    "            return getPackageManager().hasSystemFeature(\"amazon.hardware.fire_tv\")",
+    "                    || \"Amazon\".equalsIgnoreCase(Build.MANUFACTURER);",
+    "        } catch (Throwable t) {",
+    "            return false;",
+    "        }",
+    "    }",
+    ""
+   ],
+   "after": [
+    "    private boolean screenOn() {",
+    "        try {",
+    "            android.os.PowerManager pm = (android.os.PowerManager) getSystemService(POWER_SERVICE);",
+    "            return pm == null || pm.isInteractive();"
+   ],
+   "blank_above": true
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/src/com/vesper/home/HomeButtonService.java",
+   "before": [
+    "        return U.prefs(this).getBoolean(U.P_QUIET_NETFLIX, true);",
+    "    }",
+    "    /** Only the stock home screen itself, not its other screens such as its app list. */",
+    "    private static boolean isStockHomeScreen(String pkg, String cls) {"
+   ],
+   "old": [],
+   "new": [
+    "        if (pkg.equals(AMAZON_LAUNCHER) && cls.contains(\"HomeActivity\")) return true;"
+   ],
+   "after": [
+    "        for (String[] home : STOCK_HOME_SCREENS) {",
+    "            if (pkg.equals(home[0]) && cls.endsWith(home[1])) return true;",
+    "        }",
+    "        return false;"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/src/com/vesper/home/HomeButtonService.java",
+   "before": [
+    "        openVesper(allApps, false);",
+    "    }",
+    "    /** Brings Home to the front; with allApps, opens All apps on top of it; with wakePicker, asks who's watching. */",
+    "    private void openVesper(boolean allApps, boolean wakePicker) {"
+   ],
+   "old": [],
+   "new": [
+    "        settingsHeld = false;",
+    "        main.removeCallbacks(settingsWatch);"
+   ],
+   "after": [
+    "        try {",
+    "            // The HOME intent with our package, not an explicit class: only then does Android reuse the real",
+    "            // home-screen task. An explicit start opens a second, ordinary copy of Home next to it.",
+    "            Intent i = HomeActivity.homeIntent(this).addFlags("
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "watch-next-log",
+   "file": "launcher/src/com/vesper/home/Nuvio.java",
+   "before": [
+    "                    final boolean mine = active.equals(it.pkg);",
+    "                    if (!mine && U.isNuvioPkg(it.pkg)) continue;",
+    "                    if (!mine && !mayFill(it.pkg, fillOff)) continue;",
+    "                    it.engaged = getLong(cur, \"last_engagement_time_utc_millis\");"
+   ],
+   "old": [],
+   "new": [
+    "                    // Fire TV fork: silent unless switched on from a computer (adb shell setprop log.tag.VesperDiag DEBUG)",
+    "                    if (Log.isLoggable(\"VesperDiag\", Log.DEBUG)) {",
+    "                        Log.d(\"VesperDiag\", it.pkg + \" | \" + it.title + \" | ep=\" + it.episode + \" | type=\" + it.watchNextType",
+    "                                + \" | pos=\" + it.positionMs / 1000 + \"s dur=\" + it.durationMs / 1000 + \"s | ago=\"",
+    "                                + (it.engaged > 0 ? (System.currentTimeMillis() - it.engaged) / 60000 + \"min\" : \"unknown\"));",
+    "                    }"
+   ],
+   "after": [
+    "                    if (mine) nuvioNext.add(it); else otherNext.add(it);",
+    "                }",
+    "            }",
+    "        } catch (SecurityException se) {"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "bulk-stamps",
+   "file": "launcher/src/com/vesper/home/Nuvio.java",
+   "before": [
+    "        } catch (Throwable t) {",
+    "            Log.w(TAG, \"watch next\", t);",
+    "        } finally {",
+    "            if (cur != null) cur.close();"
+   ],
+   "old": [],
+   "new": [
+    "        }",
+    "        // Fire TV fork: an app that rewrites its whole list stamps every title \"watched just now\" (CloudStream does).",
+    "        List<Item> allNext = new ArrayList<>(nuvioNext);",
+    "        allNext.addAll(otherNext);",
+    "        try {",
+    "            android.content.SharedPreferences seen = c.getSharedPreferences(\"cw_stamps\", Context.MODE_PRIVATE);",
+    "            Map<String, String> before = new HashMap<>();",
+    "            for (Map.Entry<String, ?> e : seen.getAll().entrySet()) before.put(e.getKey(), String.valueOf(e.getValue()));",
+    "            Map<String, String> after = fixBulkStamps(allNext, before, System.currentTimeMillis());",
+    "            if (!after.equals(before)) {",
+    "                android.content.SharedPreferences.Editor ed = seen.edit().clear();",
+    "                for (Map.Entry<String, String> e : after.entrySet()) ed.putString(e.getKey(), e.getValue());",
+    "                ed.apply();",
+    "            }",
+    "        } catch (Throwable t) {",
+    "            Log.w(TAG, \"watch next stamps\", t);"
+   ],
+   "after": [
+    "        }",
+    "        Collections.sort(nuvioNext, (a, b) -> Long.compare(b.engaged, a.engaged));",
+    "        Collections.sort(otherNext, (a, b) -> Long.compare(b.engaged, a.engaged));",
+    "        dedupe(nuvio);"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "bulk-stamps",
+   "file": "launcher/src/com/vesper/home/Nuvio.java",
+   "before": [
+    "            HomeActivity.tidyContinue(e.getValue());",
+    "            if (!e.getValue().isEmpty()) out.add(e.getKey());",
+    "        }",
+    "        return out;"
+   ],
+   "old": [],
+   "new": [
+    "    }",
+    "",
+    "    /** This many titles from one app stamped within BULK_SPAN_MS of each other: a list rewrite, not watching. */",
+    "    static final int BULK_COUNT = 5;",
+    "    static final long BULK_SPAN_MS = 10_000;",
+    "",
+    "    /**",
+    "     * For titles whose \"last watched\" time came from a bulk rewrite, uses instead the time Vesper saw the position",
+    "     * change (0, \"unknown\", until it has), so they sort by real watching. Other titles keep their own time.",
+    "     * {@code before} and the result map \"app|title\" to \"position:time\" for every title read, to compare next time.",
+    "     */",
+    "    static Map<String, String> fixBulkStamps(List<Item> items, Map<String, String> before, long now) {",
+    "        List<Item> byTime = new ArrayList<>(items);",
+    "        Collections.sort(byTime, (a, b) -> {",
+    "            int app = String.valueOf(a.pkg).compareTo(String.valueOf(b.pkg));",
+    "            return app != 0 ? app : Long.compare(a.engaged, b.engaged);",
+    "        });",
+    "        Set<Item> bulk = new HashSet<>();",
+    "        for (int i = 0; i + BULK_COUNT <= byTime.size(); i++) {",
+    "            Item first = byTime.get(i), last = byTime.get(i + BULK_COUNT - 1);",
+    "            if (first.engaged > 0 && String.valueOf(first.pkg).equals(String.valueOf(last.pkg))",
+    "                    && last.engaged - first.engaged <= BULK_SPAN_MS) {",
+    "                for (int j = i; j < i + BULK_COUNT; j++) bulk.add(byTime.get(j));",
+    "            }",
+    "        }",
+    "        Set<String> knownApps = new HashSet<>();",
+    "        for (String k : before.keySet()) knownApps.add(k.substring(0, Math.max(0, k.indexOf('|'))));",
+    "        Map<String, String> after = new HashMap<>();",
+    "        for (Item it : items) {",
+    "            String key = it.pkg + \"|\" + it.title;",
+    "            String old = before.get(key);",
+    "            long changed = 0;",
+    "            if (old != null) {",
+    "                int cut = old.indexOf(':');",
+    "                long position = Long.parseLong(old.substring(0, cut));",
+    "                changed = position == it.positionMs ? Long.parseLong(old.substring(cut + 1)) : now;",
+    "            } else if (knownApps.contains(String.valueOf(it.pkg))) {",
+    "                changed = now; // a title this app didn't have last time: just started",
+    "            }",
+    "            after.put(key, it.positionMs + \":\" + changed);",
+    "            if (bulk.contains(it)) it.engaged = changed;",
+    "        }",
+    "        return after;"
+   ],
+   "after": [
+    "    }",
+    "    private static void dedupe(List<Item> list) {",
+    "        Set<String> seen = new HashSet<>();",
+    "        List<Item> out = new ArrayList<>();"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "settings-pages",
+   "file": "launcher/src/com/vesper/home/SettingsActivity.java",
+   "before": [
+    "        }",
+    "        action(SettingsIndex.NETWORK, () -> \"\\u203a\", () -> {",
+    "            if (!Apps.start(this, new Intent(Settings.ACTION_WIFI_SETTINGS))) Apps.start(this, new Intent(Settings.ACTION_SETTINGS));",
+    "        });"
+   ],
+   "old": [],
+   "new": [
+    "        // Fire TV fork: on Fire OS 7 these pages open on their own, without Amazon's home screen underneath.",
+    "        if (fireTv() && android.os.Build.VERSION.SDK_INT < 30) {",
+    "            fireTvPage(FireText.T1, Settings.ACTION_WIFI_SETTINGS);",
+    "            fireTvPage(FireText.T2, Settings.ACTION_DEVICE_INFO_SETTINGS);",
+    "            fireTvPage(FireText.T3, Settings.ACTION_APPLICATION_SETTINGS);",
+    "            fireTvPage(FireText.T4, Settings.ACTION_ACCESSIBILITY_SETTINGS);",
+    "        }"
+   ],
+   "after": [
+    "        action(SettingsIndex.UNINSTALL.title(), rowHelp(SettingsIndex.UNINSTALL),",
+    "                () -> \"\\u203a\", fireTv ? this::uninstallOnFireTv : this::uninstallVesperSafely);",
+    "    }",
+    "    /** Combines Default home app, Home button (Accessibility) and ADB Home screen into one clean menu (1.8.0). */"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "settings-pages",
+   "file": "launcher/src/com/vesper/home/SettingsActivity.java",
+   "before": [
+    "                        if (why == ADB_ALLOW && !(insteadAlways && instead != null)) {",
+    "                            say(Tr.s(R.string.adb_allow_prompt), Toast.LENGTH_LONG);",
+    "                        } else if (isFinishing() || isDestroyed()) {",
+    "                            // nothing to show it on"
+   ],
+   "old": [],
+   "new": [
+    "                        } else if (why == ADB_FIRE_TV && (cmd.startsWith(\"appops \") || cmd.startsWith(\"settings \"))) {",
+    "                            // Fire TV fork: these work once a computer has granted them, so say how.",
+    "                            glassMenu.confirm(FireText.T5,",
+    "                                    FireText.T6 + cmd,",
+    "                                    getString(R.string.ok), () -> {});"
+   ],
+   "after": [
+    "                        } else if (why == ADB_FIRE_TV) {",
+    "                            glassMenu.show(getString(R.string.firetv_no_tweaks_title), getString(R.string.firetv_no_tweaks_text),",
+    "                                    new String[] {getString(R.string.ok)}, -1, pick -> { });",
+    "                        } else if (instead != null) {"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "settings-pages",
+   "file": "launcher/src/com/vesper/home/SettingsActivity.java",
+   "before": [
+    "        long free = freeBytes();",
+    "        long total = Math.max(1L, totalBytes());",
+    "        long used = Math.max(0L, total - free);",
+    "        float usedFrac = Math.max(0.04f, Math.min(1f, used / (float) total));"
+   ],
+   "old": [],
+   "new": [
+    "        java.io.File leftover = new java.io.File(getFilesDir(), \"cache-sweep.tmp\");",
+    "        if (leftover.exists() && checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED) {",
+    "            Settings.Global.putString(getContentResolver(), CACHE_RESERVE, null); // a sweep was cut short",
+    "        }",
+    "        leftover.delete();"
+   ],
+   "after": [
+    "        // Visual storage summary card: pressing OK clears all app caches.",
+    "        final LinearLayout card = U.col(this);",
+    "        card.setPadding(V.dp(14), V.dp(12), V.dp(14), V.dp(12));",
+    "        card.setFocusable(true);"
+   ],
+   "blank_above": true
+  },
+  {
+   "change": "settings-pages",
+   "file": "launcher/src/com/vesper/home/SettingsActivity.java",
+   "before": [
+    "        });",
+    "        card.setOnClickListener(v -> clearCaches());",
+    "        wireDetailRowKeys(card, false);",
+    "        list.addView(card, U.llp(U.MATCH, U.WRAP, 0, 0, 0, 8));"
+   ],
+   "old": [],
+   "new": [
+    "",
+    "        action(FireText.T7, fireTv()",
+    "                        ? FireText.T8",
+    "                        : FireText.T9,",
+    "                () -> freeMemText(), this::closeBackgroundApps);"
+   ],
+   "after": [
+    "        if (!usageAccess()) {",
+    "            action(SettingsIndex.BIGGEST.title(), Tr.s(R.string.biggest_help), () -> Tr.s(R.string.value_allow_plain),",
+    "                    () -> confirmRun(Tr.s(R.string.biggest_title),",
+    "                            Tr.s(R.string.biggest_text),"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "settings-pages",
+   "file": "launcher/src/com/vesper/home/SettingsActivity.java",
+   "before": [
+    "            scroll.scrollTo(0, sy);",
+    "            if (!wasRail) focusRow(tag instanceof String ? (String) tag : null);",
+    "        });",
+    "    }"
+   ],
+   "old": [],
+   "new": [
+    "    private long availMem() {",
+    "        try {",
+    "            android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);",
+    "            android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();",
+    "            am.getMemoryInfo(mi);",
+    "            return mi.availMem;",
+    "        } catch (Throwable t) {",
+    "            return 0;",
+    "        }",
+    "    }",
+    "",
+    "    /** Apps you opened in the last 6 hours (Usage access), most recent first, without Vesper and Fire OS itself. */",
+    "    private List<String> recentlyUsedApps() {",
+    "        List<String> out = new ArrayList<>();",
+    "        try {",
+    "            android.app.usage.UsageStatsManager usm = (android.app.usage.UsageStatsManager) getSystemService(USAGE_STATS_SERVICE);",
+    "            long now = System.currentTimeMillis();",
+    "            List<android.app.usage.UsageStats> list = usm.queryUsageStats(android.app.usage.UsageStatsManager.INTERVAL_BEST, now - 6 * 3600_000L, now);",
+    "            if (list == null) return out;",
+    "            Collections.sort(list, (a, b) -> Long.compare(b.getLastTimeUsed(), a.getLastTimeUsed()));",
+    "            PackageManager pm = getPackageManager();",
+    "            for (android.app.usage.UsageStats u : list) {",
+    "                String pkg = u.getPackageName();",
+    "                if (u.getLastTimeUsed() < now - 6 * 3600_000L || out.contains(pkg)) continue;",
+    "                if (pkg.equals(getPackageName()) || pkg.startsWith(\"com.amazon.tv.\")) continue;",
+    "                if (pm.getLeanbackLaunchIntentForPackage(pkg) == null && pm.getLaunchIntentForPackage(pkg) == null) continue;",
+    "                out.add(pkg);",
+    "                if (out.size() >= 12) break;",
+    "            }",
+    "        } catch (Throwable ignored) {}",
+    "        return out;",
+    "    }",
+    "",
+    "    private String freeMemText() {",
+    "        try {",
+    "            android.app.ActivityManager am = (android.app.ActivityManager) getSystemService(ACTIVITY_SERVICE);",
+    "            android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();",
+    "            am.getMemoryInfo(mi);",
+    "            return Formatter.formatShortFileSize(this, mi.availMem) + FireText.T10;",
+    "        } catch (Throwable t) {",
+    "            return FireText.T11;",
+    "        }",
+    "    }",
+    "",
+    "    /**",
+    "     * Closes the background processes of every app except Vesper (killBackgroundProcesses: no adb needed, and",
+    "     * Android never closes the app on screen or one playing in the foreground this way).",
+    "     */",
+    "    private void closeBackgroundApps() {",
+    "        if (fireTv() && HomeButtonService.canGuide()) {",
+    "            final List<String> pkgs = recentlyUsedApps();",
+    "            if (pkgs.isEmpty()) { say(FireText.T12, Toast.LENGTH_SHORT); return; }",
+    "            glassMenu.confirm(FireText.T13,",
+    "                    FireText.T14 + pkgs.size()",
+    "                            + (pkgs.size() == 1 ? FireText.T15 : FireText.T16) + FireText.T17,",
+    "                    FireText.T18, () -> {",
+    "                        final long before = availMem();",
+    "                        if (!HomeButtonService.startGuide(pkgs, () -> {",
+    "                            long freed = Math.max(0, availMem() - before);",
+    "                            say(freed > 5_000_000 ? FireText.T19 + Formatter.formatShortFileSize(this, freed) : FireText.T20,",
+    "                                    Toast.LENGTH_LONG);",
+    "                            if (!isFinishing() && !isDestroyed()) for (Runnable r : refreshers) r.run();",
+    "                        })) say(FireText.T21, Toast.LENGTH_SHORT);",
+    "                    });",
+    "            return;",
+    "        }",
+    "        say(FireText.T22, Toast.LENGTH_SHORT);",
+    "        final android.content.Context app = getApplicationContext();",
+    "        U.IO.execute(() -> {",
+    "            android.app.ActivityManager am = (android.app.ActivityManager) app.getSystemService(ACTIVITY_SERVICE);",
+    "            android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();",
+    "            am.getMemoryInfo(mi);",
+    "            long before = mi.availMem;",
+    "            String self = app.getPackageName();",
+    "            for (android.content.pm.ApplicationInfo ai : app.getPackageManager().getInstalledApplications(0)) {",
+    "                if (ai.packageName.equals(self) || ai.packageName.equals(\"android\")",
+    "                        || ai.packageName.startsWith(\"com.android.systemui\")) continue;",
+    "                try { am.killBackgroundProcesses(ai.packageName); } catch (Throwable ignored) {}",
+    "            }",
+    "            try { Thread.sleep(1500); } catch (InterruptedException ignored) {}",
+    "            am.getMemoryInfo(mi);",
+    "            final long freed = Math.max(0, mi.availMem - before);",
+    "            U.MAIN.post(() -> {",
+    "                say(freed > 5_000_000 ? FireText.T23 + Formatter.formatShortFileSize(this, freed)",
+    "                        : FireText.T24, Toast.LENGTH_LONG);",
+    "                if (!isFinishing() && !isDestroyed()) for (Runnable r : refreshers) r.run();",
+    "            });",
+    "        });",
+    "    }",
+    "",
+    "    private void fireTvPage(String title, final String action) {",
+    "        action(title, FireText.T25, () -> \"\\u203a\", () -> Apps.start(this, new Intent(action)));",
+    "    }",
+    "",
+    "",
+    "    /**",
+    "     * Fire OS refuses on-device adb, and Android's own \"Clear temporary app files?\" screen only empties the caches",
+    "     * on shared storage. What clears them all without any special permission: ask Android to set aside all the space",
+    "     * it says it can make (StorageManager.allocateBytes). It deletes every app's cached files to do so; Vesper then",
+    "     * deletes its placeholder file, which leaves that space free.",
+    "     */",
+    "    private boolean clearCachesByAllocating() {",
+    "        if (!fireTv() || android.os.Build.VERSION.SDK_INT < 26) return false;",
+    "        if (checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) != PackageManager.PERMISSION_GRANTED) {",
+    "            glassMenu.confirm(FireText.T5,",
+    "                    FireText.T26, \"OK\", () -> {});",
+    "            return true;",
+    "        }",
+    "        glassMenu.confirm(FireText.T27,",
+    "                FireText.T28,",
+    "                FireText.T29, () -> {",
+    "                    say(android.os.Build.VERSION.SDK_INT < 30 ? FireText.CLEARING_SLOW : FireText.T30, Toast.LENGTH_LONG);",
+    "                    final android.content.Context app = getApplicationContext();",
+    "                    new Thread(() -> {",
+    "                        final long before = freeBytes();",
+    "                        final boolean fireOs7 = android.os.Build.VERSION.SDK_INT < 30;",
+    "                        final long swept = fireOs7 ? CacheSweep.run(app) : -1;",
+    "                        final boolean ok = fireOs7 ? swept >= 0 : sweepCaches(app);",
+    "                        final long freed = fireOs7 ? swept : freeBytes() - before;",
+    "                        U.MAIN.post(() -> {",
+    "                            say(!ok ? FireText.T31 : freed > 1_000_000",
+    "                                    ? FireText.T32 + Formatter.formatShortFileSize(this, freed) : FireText.T33,",
+    "                                    Toast.LENGTH_LONG);",
+    "                            if (!isFinishing() && !isDestroyed()) remeasure();",
+    "                        });",
+    "                    }, \"vesper-cache-sweep\").start();",
+    "                });",
+    "        return true;",
+    "    }",
+    "",
+    "    private static boolean sweepCaches(android.content.Context c) {",
+    "        // In files, not cache: Android would count the placeholder itself as something it may delete.",
+    "        java.io.File placeholder = new java.io.File(c.getFilesDir(), \"cache-sweep.tmp\");",
+    "        // Android won't clear the first stretch of cache for anyone (up to a tenth of storage, over 1 GB here), so",
+    "        // that reserve is set to nothing for the moment of the sweep and then put back as it was.",
+    "        android.content.ContentResolver cr = c.getContentResolver();",
+    "        String reserve = null;",
+    "        boolean lifted = false;",
+    "        try {",
+    "            if (c.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) == PackageManager.PERMISSION_GRANTED) {",
+    "                reserve = Settings.Global.getString(cr, CACHE_RESERVE);",
+    "                lifted = Settings.Global.putString(cr, CACHE_RESERVE, \"0\");",
+    "            }",
+    "            android.os.storage.StorageManager sm = (android.os.storage.StorageManager) c.getSystemService(STORAGE_SERVICE);",
+    "            java.util.UUID volume = sm.getUuidForPath(c.getFilesDir());",
+    "            long want = sm.getAllocatableBytes(volume) - (16L << 20);",
+    "            if (want <= 0) return false;",
+    "            try (java.io.FileOutputStream out = new java.io.FileOutputStream(placeholder)) {",
+    "                sm.allocateBytes(out.getFD(), want);",
+    "            }",
+    "            android.util.Log.i(\"VesperCache\", \"cache sweep: set aside \" + (want >> 20) + \" MB\");",
+    "            return true;",
+    "        } catch (Throwable t) {",
+    "            android.util.Log.w(\"VesperCache\", \"cache sweep failed\", t);",
+    "            return false;",
+    "        } finally {",
+    "            placeholder.delete();",
+    "            if (lifted) Settings.Global.putString(cr, CACHE_RESERVE, reserve);",
+    "        }",
+    "    }",
+    "",
+    "    private static final String CACHE_RESERVE = \"sys_storage_cache_max_bytes\";",
+    ""
+   ],
+   "after": [
+    "    private void clearCaches() {",
+    "        final long before = freeBytes();",
+    "        confirmRun(Tr.s(R.string.caches_title),",
+    "                Tr.s(R.string.caches_text),"
+   ],
+   "blank_above": true
+  },
+  {
+   "change": "settings-pages",
+   "file": "launcher/src/com/vesper/home/SettingsActivity.java",
+   "before": [
+    "            if (!wasRail) focusRow(tag instanceof String ? (String) tag : null);",
+    "        });",
+    "    }",
+    "    private void clearCaches() {"
+   ],
+   "old": [],
+   "new": [
+    "        if (clearCachesByAllocating()) return;"
+   ],
+   "after": [
+    "        final long before = freeBytes();",
+    "        confirmRun(Tr.s(R.string.caches_title),",
+    "                Tr.s(R.string.caches_text),",
+    "                () -> \"pm trim-caches 1000G\", null, () -> {"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fork-updates",
+   "file": "launcher/src/com/vesper/home/Updater.java",
+   "before": [
+    " * signed with the installed app's key and a higher version, and launches Android's native package",
+    " * installer — no Downloader app required).",
+    " */",
+    "final class Updater {"
+   ],
+   "old": [
+    "    static final String RELEASE_API = \"https://api.github.com/repos/KC900/vesper-home/releases/tags/latest\";",
+    "    static final String DEFAULT_APK_URL = \"https://github.com/KC900/vesper-home/releases/download/latest/VesperHome.apk\";"
+   ],
+   "new": [
+    "    static final String RELEASE_API = FireUpdates.RELEASE_API;",
+    "    static final String DEFAULT_APK_URL = FireUpdates.APK_URL;"
+   ],
+   "after": [
+    "    private static final long CHECK_INTERVAL_MS = 24 * 3600_000L, RETRY_MS = 3600_000L;",
+    "    private static final long MIN_APK_BYTES = 100_000L;",
+    "    private static final long MAX_APK_BYTES = 25L << 20;",
+    "    private static final String K_LATEST = \"upd_latest\";"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fork-updates",
+   "file": "launcher/src/com/vesper/home/Updater.java",
+   "before": [
+    "         * A release title that is a version and nothing else: \"Vesper Home v1.5.1\", \"v1.6.0\" or \"1.6.0\". Anything",
+    "         * more (a test build's \"-beta.1\", a date, a sentence) isn't taken for a version (Codex, RC4). The whole title",
+    "         * has to match ({@link Matcher#matches()}).",
+    "         */"
+   ],
+   "old": [
+    "        static final Pattern TITLE = Pattern.compile(\"(?:Vesper Home )?v?(\\\\d{1,3}\\\\.\\\\d{1,3}\\\\.\\\\d{1,3})\");"
+   ],
+   "new": [
+    "        static final Pattern TITLE = Pattern.compile(\"(?:Vesper Home )?v?(\\\\d{1,3}\\\\.\\\\d{1,3}\\\\.\\\\d{1,3}\" + FireUpdates.BUILD + \")\");"
+   ],
+   "after": [
+    "        /** The version in GitHub's release JSON: its top-level \"name\" (the title), else \"tag_name\"; \"\" when neither is one. */",
+    "        static String parseVersion(String json) {",
+    "            if (json == null || json.isEmpty()) return \"\";",
+    "            for (String field : new String[] {\"name\", \"tag_name\"}) {"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fork-updates",
+   "file": "launcher/src/com/vesper/home/Updater.java",
+   "before": [
+    "        /** Only a plain version (\"1.6.0\") is kept as GitHub's latest; anything else (a hand-edited or older value) is none. */",
+    "        static String plainVersion(String v) {",
+    "            return v != null && PLAIN.matcher(v).matches() ? v : \"\";",
+    "        }"
+   ],
+   "old": [
+    "        private static final Pattern PLAIN = Pattern.compile(\"\\\\d{1,3}\\\\.\\\\d{1,3}\\\\.\\\\d{1,3}\");"
+   ],
+   "new": [
+    "        private static final Pattern PLAIN = Pattern.compile(\"\\\\d{1,3}\\\\.\\\\d{1,3}\\\\.\\\\d{1,3}\" + FireUpdates.BUILD);"
+   ],
+   "after": [
+    "        /** \"1.4.0-beta.2\" -> \"1.4.0\" */",
+    "        private static String coreVersion(String v) {",
+    "            int dash = v.indexOf('-');",
+    "            return dash < 0 ? v : v.substring(0, dash);"
+   ],
+   "blank_above": true
+  },
+  {
+   "change": "fork-updates",
+   "file": "launcher/src/com/vesper/home/Updater.java",
+   "before": [
+    "                URL u = new URL(url);",
+    "                String host = u.getHost().toLowerCase(Locale.ROOT);",
+    "                String path = u.getPath();",
+    "                if (\"github.com\".equals(host)) {"
+   ],
+   "old": [
+    "                    return path != null && path.startsWith(\"/KC900/vesper-home/releases/\");"
+   ],
+   "new": [
+    "                    return path != null && (path.startsWith(\"/KC900/vesper-home/releases/\") || path.startsWith(FireUpdates.RELEASES));"
+   ],
+   "after": [
+    "                }",
+    "                return host.equals(\"objects.githubusercontent.com\")",
+    "                        || host.equals(\"release-assets.githubusercontent.com\")",
+    "                        || host.equals(\"github-releases.githubusercontent.com\");"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/tests/RefreshRegression.java",
+   "before": [
+    "        // 9. The English: every text is used (by javac's count, or by Android's own XML, as strings_check.py reads it), and reads as it should",
+    "        String[] xml = command(\"python3\", \"launcher/strings_check.py\", \"--xml-uses\");",
+    "        equal(\"0\", xml[0], \"strings_check.py --xml-uses: \" + xml[1]);",
+    "        Set<String> xmlUses = new HashSet<>(Arrays.asList(xml[1].trim().split(\"\\n\")));"
+   ],
+   "old": [
+    "        truth(xmlUses.contains(\"string/a11y_label\") && xmlUses.contains(\"string/a11y_desc\"), \"the manifest's and res/xml's texts are read: \" + xmlUses);"
+   ],
+   "new": [
+    "        truth(xmlUses.contains(\"string/a11y_label\") && xmlUses.contains(\"string/a11y_desc_firetv\"), \"the manifest's and res/xml's texts are read: \" + xmlUses);"
+   ],
+   "after": [
+    "        truth(en.strings.size() + en.plurals.size() >= 47, \"the English is read (\" + (en.strings.size() + en.plurals.size()) + \" texts)\");",
+    "        for (String name : en.strings.keySet()) {",
+    "            truth(app.used.contains(\"string/\" + name) || xmlUses.contains(\"string/\" + name), \"a text that's used: \" + name);",
+    "            truth(!fillsIn(en, name) || !xmlUses.contains(\"string/\" + name), \"Android's XML can't fill in a text: \" + name);"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/tests/RefreshRegression.java",
+   "before": [
+    "        truth(strings.contains(\"buttons you gave a job\") && strings.contains(\"it never reads the screen\"),",
+    "                \"Android's Accessibility screen says what the service acts on\");",
+    "        String a11y = new String(java.nio.file.Files.readAllBytes(new java.io.File(\"launcher/res/xml/home_button_service.xml\").toPath()),",
+    "                java.nio.charset.StandardCharsets.UTF_8);"
+   ],
+   "old": [
+    "        truth(a11y.contains(\"android:canRetrieveWindowContent=\\\"false\\\"\"), \"and it still can't read the screen\");"
+   ],
+   "new": [
+    "        truth(a11y.contains(\"android:canRetrieveWindowContent=\\\"true\\\"\") && a11y.contains(\"@string/a11y_desc_firetv\"), \"Fire TV fork: it reads App info and Settings, and its own description says so\");"
+   ],
+   "after": [
+    "        // 8. In search and in backups",
+    "        equal(\"device.remote\", firstHit(\"remote buttons\", \"\"), \"by its title\");",
+    "        equal(\"device.remote\", firstHit(\"remap\", \"\"), \"by the usual word for it\");",
+    "        truth(!Backup.Policy.isTransientKey(Remap.P_MAP) && Backup.Policy.shouldExportSharedKey(Remap.P_MAP, false), \"the list travels in a backup\");"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/translations/values-de/strings.xml",
+   "before": [
+    "    <!-- en: Couldn\\'t find location — set city -->",
+    "    <string name=\"wx_no_location\">Standort nicht gefunden – Stadt festlegen</string>",
+    "    <!-- en: Weather service unreachable -->",
+    "    <string name=\"wx_service_down\">Wetterdienst nicht erreichbar</string>"
+   ],
+   "old": [],
+   "new": [
+    "",
+    "    <!-- en: Lets the remote\\'s Home button open Vesper Home and does the jobs you give it in Vesper\\'s settings, such as remote buttons and the sleep timer. On Fire TV it also reads two screens: App info pages, to highlight Force stop when you close apps one by one, and, on Fire OS 7, Fire TV Settings, to notice when you leave. -->",
+    "    <string name=\"a11y_desc_firetv\">Lässt die Home-Taste der Fernbedienung Vesper Home öffnen und erledigt die Aufgaben, die du ihm in den Vesper-Einstellungen gibst, etwa Tasten der Fernbedienung und den Sleep-Timer. Auf Fire TV liest der Dienst außerdem zwei Bildschirme: App-Infoseiten, um beim einzelnen Schließen von Apps „Stoppen erzwingen“ zu markieren, und unter Fire OS 7 die Fire-TV-Einstellungen, um zu erkennen, wann du sie verlässt.</string>"
+   ],
+   "after": [
+    "</resources>"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/translations/values-es/strings.xml",
+   "before": [
+    "    <!-- en: Couldn\\'t find location — set city -->",
+    "    <string name=\"wx_no_location\">Sin ubicación: indica la ciudad</string>",
+    "    <!-- en: Weather service unreachable -->",
+    "    <string name=\"wx_service_down\">Previsión no disponible</string>"
+   ],
+   "old": [],
+   "new": [
+    "",
+    "    <!-- en: Lets the remote\\'s Home button open Vesper Home and does the jobs you give it in Vesper\\'s settings, such as remote buttons and the sleep timer. On Fire TV it also reads two screens: App info pages, to highlight Force stop when you close apps one by one, and, on Fire OS 7, Fire TV Settings, to notice when you leave. -->",
+    "    <string name=\"a11y_desc_firetv\">Permite que el botón de inicio del mando abra Vesper Home y hace las tareas que le des en los ajustes de Vesper, como los botones del mando y el temporizador de apagado. En Fire TV también lee dos pantallas: las páginas de información de apps, para resaltar Forzar detención al cerrar apps una a una, y, en Fire OS 7, los ajustes de Fire TV, para saber cuándo sales de ellos.</string>"
+   ],
+   "after": [
+    "</resources>"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/translations/values-fr/strings.xml",
+   "before": [
+    "    <!-- en: Couldn\\'t find location — set city -->",
+    "    <string name=\"wx_no_location\">Position introuvable — indiquez une ville</string>",
+    "    <!-- en: Weather service unreachable -->",
+    "    <string name=\"wx_service_down\">Service météo injoignable</string>"
+   ],
+   "old": [],
+   "new": [
+    "",
+    "    <!-- en: Lets the remote\\'s Home button open Vesper Home and does the jobs you give it in Vesper\\'s settings, such as remote buttons and the sleep timer. On Fire TV it also reads two screens: App info pages, to highlight Force stop when you close apps one by one, and, on Fire OS 7, Fire TV Settings, to notice when you leave. -->",
+    "    <string name=\"a11y_desc_firetv\">Permet au bouton Accueil de la télécommande d\\'ouvrir Vesper Home et fait ce que vous lui confiez dans les paramètres de Vesper, comme les boutons de la télécommande et la minuterie de mise en veille. Sur Fire TV, il lit aussi deux écrans : les pages d\\'infos des applis, pour surligner Forcer l\\'arrêt quand vous fermez les applis une par une, et, sous Fire OS 7, les paramètres Fire TV, pour savoir quand vous les quittez.</string>"
+   ],
+   "after": [
+    "</resources>"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/translations/values-it/strings.xml",
+   "before": [
+    "    <!-- en: Couldn\\'t find location — set city -->",
+    "    <string name=\"wx_no_location\">Impossibile trovare la posizione: imposta la città</string>",
+    "    <!-- en: Weather service unreachable -->",
+    "    <string name=\"wx_service_down\">Servizio meteo non raggiungibile</string>"
+   ],
+   "old": [],
+   "new": [
+    "",
+    "    <!-- en: Lets the remote\\'s Home button open Vesper Home and does the jobs you give it in Vesper\\'s settings, such as remote buttons and the sleep timer. On Fire TV it also reads two screens: App info pages, to highlight Force stop when you close apps one by one, and, on Fire OS 7, Fire TV Settings, to notice when you leave. -->",
+    "    <string name=\"a11y_desc_firetv\">Permette al tasto Home del telecomando di aprire Vesper Home e svolge i compiti che gli dai nelle impostazioni di Vesper, come i tasti del telecomando e il timer di spegnimento. Su Fire TV legge anche due schermate: le pagine di informazioni delle app, per evidenziare Termina quando chiudi le app una alla volta, e, su Fire OS 7, le impostazioni di Fire TV, per capire quando le lasci.</string>"
+   ],
+   "after": [
+    "</resources>"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/translations/values-nl/strings.xml",
+   "before": [
+    "    <!-- en: Couldn\\'t find location — set city -->",
+    "    <string name=\"wx_no_location\">Kan locatie niet vinden — stel een stad in</string>",
+    "    <!-- en: Weather service unreachable -->",
+    "    <string name=\"wx_service_down\">Weerdienst niet bereikbaar</string>"
+   ],
+   "old": [],
+   "new": [
+    "",
+    "    <!-- en: Lets the remote\\'s Home button open Vesper Home and does the jobs you give it in Vesper\\'s settings, such as remote buttons and the sleep timer. On Fire TV it also reads two screens: App info pages, to highlight Force stop when you close apps one by one, and, on Fire OS 7, Fire TV Settings, to notice when you leave. -->",
+    "    <string name=\"a11y_desc_firetv\">Laat de Home-knop van de afstandsbediening Vesper Home openen en doet wat je hem in de instellingen van Vesper opdraagt, zoals knoppen van de afstandsbediening en de slaaptimer. Op Fire TV leest hij ook twee schermen: app-infopagina’s, om Gedwongen stoppen te markeren als je apps één voor één sluit, en, op Fire OS 7, de Fire TV-instellingen, om te merken wanneer je ze verlaat.</string>"
+   ],
+   "after": [
+    "</resources>"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/translations/values-pl/strings.xml",
+   "before": [
+    "    <!-- en: Couldn\\'t find location — set city -->",
+    "    <string name=\"wx_no_location\">Nie znaleziono lokalizacji — ustaw miasto</string>",
+    "    <!-- en: Weather service unreachable -->",
+    "    <string name=\"wx_service_down\">Serwis pogody jest niedostępny</string>"
+   ],
+   "old": [],
+   "new": [
+    "",
+    "    <!-- en: Lets the remote\\'s Home button open Vesper Home and does the jobs you give it in Vesper\\'s settings, such as remote buttons and the sleep timer. On Fire TV it also reads two screens: App info pages, to highlight Force stop when you close apps one by one, and, on Fire OS 7, Fire TV Settings, to notice when you leave. -->",
+    "    <string name=\"a11y_desc_firetv\">Pozwala przyciskowi ekranu głównego na pilocie otwierać Vesper Home i wykonuje zadania, które mu nadasz w ustawieniach Vespera, np. przyciski pilota i wyłącznik czasowy. Na Fire TV odczytuje też dwa ekrany: strony informacji o aplikacji, aby zaznaczyć Wymuś zatrzymanie przy zamykaniu aplikacji po kolei, oraz, w Fire OS 7, ustawienia Fire TV, aby wykryć, kiedy z nich wychodzisz.</string>"
+   ],
+   "after": [
+    "</resources>"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "fire-tv",
+   "file": "launcher/translations/values-pt/strings.xml",
+   "before": [
+    "    <!-- en: Couldn\\'t find location — set city -->",
+    "    <string name=\"wx_no_location\">Local não encontrado — defina a cidade</string>",
+    "    <!-- en: Weather service unreachable -->",
+    "    <string name=\"wx_service_down\">Serviço de clima indisponível</string>"
+   ],
+   "old": [],
+   "new": [
+    "",
+    "    <!-- en: Lets the remote\\'s Home button open Vesper Home and does the jobs you give it in Vesper\\'s settings, such as remote buttons and the sleep timer. On Fire TV it also reads two screens: App info pages, to highlight Force stop when you close apps one by one, and, on Fire OS 7, Fire TV Settings, to notice when you leave. -->",
+    "    <string name=\"a11y_desc_firetv\">Faz o botão Início do controle remoto abrir o Vesper Home e cumpre as funções que você der a ele nas configurações do Vesper, como os botões do controle remoto e o timer de desligamento. No Fire TV, ele também lê duas telas: as páginas de informações dos apps, para destacar Forçar parada ao fechar apps uma a uma, e, no Fire OS 7, as configurações do Fire TV, para perceber quando você sai delas.</string>"
+   ],
+   "after": [
+    "</resources>"
+   ],
+   "blank_above": false
+  }
+ ],
+ "texts": [
+  {
+   "change": "fire-tv",
+   "line": "data\tFireHome.TAG\tVesperFireHome"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.CLEARING_SLOW\tClearing… this takes up to two minutes. You can carry on using the TV."
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T1\tFire TV: Network"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T10\t free"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T11\tClose"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T12\tNo other apps were used recently"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T13\tClose apps one by one?"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T14\tFire TV doesn't let Vesper close apps itself, so it opens each app's App info page with Force stop already highlighted. Press Select to close it and the next app comes up ("
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T15\t app"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T16\t apps"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T17\t). Press Back at any time to stop."
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T18\tStart"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T19\tDone · freed "
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T2\tFire TV: My Fire TV"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T20\tDone"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T21\tAlready closing apps"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T22\tClosing background apps…"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T23\tClosed background apps · freed "
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T24\tBackground apps closed"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T25\tOpens this page of Fire TV's settings"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T26\tTo clear every app's cache, Vesper needs one permission. With ADB debugging on, run this from a computer on the same Wi-Fi, then try again:\\n\\nadb shell pm grant com.vesper.home android.permission.WRITE_SECURE_SETTINGS"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T27\tClear all app caches?"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T28\tDeletes the temporary files apps keep to start faster. Your sign-ins, downloads and settings stay. Apps may take a moment longer the first time you open them again."
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T29\tYes, clear"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T3\tFire TV: Applications"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T30\tClearing…"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T31\tCouldn't clear the caches"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T32\tFreed "
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T33\tDone: there was nothing left to clear"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T4\tFire TV: Accessibility"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T5\tRun this once from a computer"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T6\tFire TV doesn't let apps use its own debugging connection. With ADB debugging on, run this from a computer on the same Wi-Fi, then try again:\\n\\nadb shell "
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T7\tClose background apps"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T8\tCloses recently used apps one by one: Vesper highlights Force stop, you press Select"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.T9\tFrees memory when the TV feels slow. Apps you're not using are closed; Vesper stays on"
+  },
+  {
+   "change": "fire-tv",
+   "line": "data\tHomeButtonService.forceStopItem()\tForce stop"
+  },
+  {
+   "change": "fire-tv",
+   "line": "data\tHomeButtonService.forceStopItem()\tForce stop"
+  },
+  {
+   "change": "fire-tv",
+   "line": "data\tHomeButtonService.guideEvent(AccessibilityEvent,String,String)\tForce stop"
+  },
+  {
+   "change": "fire-tv",
+   "line": "data\tHomeButtonService.guideEvent(AccessibilityEvent,String,String)\tForce stop"
+  },
+  {
+   "change": "watch-next-log",
+   "line": "data\tNuvio.load(Context,String,boolean)\tVesperDiag"
+  }
+ ]
+}
