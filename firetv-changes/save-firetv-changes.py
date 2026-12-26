@@ -24,8 +24,8 @@ def change_of(path, new):
         return "watch-next-log" if "VesperDiag" in text else "bulk-stamps"
     if path in (J + "Updater.java", J + "Http.java"):
         return "fork-updates" # "Check for updates" looks at the fork's own builds
-    if path == J + "SettingsActivity.java":
-        return "settings-pages" # shortcuts, close apps, clear caches: their code is one block
+    if path in (J + "SettingsActivity.java", J + "PhoneSetup.java"):
+        return "settings-pages" # shortcuts, close apps, clear caches, IP address: their code is one block
     return "fire-tv"
 
 

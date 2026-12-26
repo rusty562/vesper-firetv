@@ -1,5 +1,5 @@
 {
- "revision": 5,
+ "revision": 6,
  "required": [
   "fire-tv",
   "fork-updates"
@@ -1114,6 +1114,103 @@
   },
   {
    "change": "settings-pages",
+   "file": "launcher/src/com/vesper/home/PhoneSetup.java",
+   "before": [
+    "                || n.startsWith(\"nordlynx\") || n.startsWith(\"tailscale\") || n.startsWith(\"utun\")",
+    "                || n.startsWith(\"ipsec\") || n.startsWith(\"rmnet\") || n.startsWith(\"ccmni\") || n.startsWith(\"dummy\");",
+    "    }",
+    "    /** Picks the TV's real LAN IPv4 address (preferring eth/wlan and skipping VPN tunnel interfaces). */"
+   ],
+   "old": [
+    "    private static String localIpv4() {"
+   ],
+   "new": [
+    "    static String localIpv4() {"
+   ],
+   "after": [
+    "        String preferred = null, otherLan = null, fallback = null;",
+    "        try {",
+    "            Enumeration<NetworkInterface> ifaces = NetworkInterface.getNetworkInterfaces();",
+    "            if (ifaces == null) return null;"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "settings-pages",
+   "file": "launcher/src/com/vesper/home/SettingsActivity.java",
+   "before": [
+    "    }",
+    "    /** Everything Search settings looks through: the settings, then the pages of the rail (plus Profiles). */",
+    "    private List<SettingsIndex.Def> searchable() {",
+    "        List<SettingsIndex.Def> all = new ArrayList<>(SettingsIndex.defs());"
+   ],
+   "old": [],
+   "new": [
+    "        all.add(IP_ADDRESS);"
+   ],
+   "after": [
+    "        if (!withRecommendations(googleHomeHere(), installed(TVREC))) all.remove(SettingsIndex.TV_RECS); // no row for it on this TV (Google TV)",
+    "        for (Cat c : categories(showSetupCat)) all.add(SettingsIndex.page(c.id, c.labelId, c.subtitleId));",
+    "        Cat prof = profilesCategory();",
+    "        all.add(SettingsIndex.page(prof.id, prof.labelId, prof.subtitleId));"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "settings-pages",
+   "file": "launcher/src/com/vesper/home/SettingsActivity.java",
+   "before": [
+    "            for (Runnable r : refreshers) r.run();",
+    "            showShelfPicker(all, which); // stays open for the next tick",
+    "        });",
+    "    }"
+   ],
+   "old": [],
+   "new": [
+    "    /** Fire TV fork: this TV's address on your network. Not in SettingsIndex, whose texts all have to be translated. */",
+    "    private static final SettingsIndex.Def IP_ADDRESS = new SettingsIndex.Def(\"device.ip\", \"device\",",
+    "            FireText.IP, FireText.IP, FireText.IP_HELP, FireText.IP_WORDS, null, null, null);",
+    ""
+   ],
+   "after": [
+    "    /** Device & remote: Home screen & button, Remote buttons, Storage, and TV tweaks (1.8.0). */",
+    "    private void buildDevice() {",
+    "        final boolean fireTv = fireTv();",
+    "        section(Tr.s(R.string.sec_home_remote));"
+   ],
+   "blank_above": true
+  },
+  {
+   "change": "settings-pages",
+   "file": "launcher/src/com/vesper/home/SettingsActivity.java",
+   "before": [
+    "        section(Tr.s(R.string.sec_home_remote));",
+    "        action(SettingsIndex.HOME_SCREEN.title(), rowHelp(SettingsIndex.HOME_SCREEN),",
+    "                () -> homeScreenLabel(vesperIsHome(), vesperA11yOn(), fireTv), this::homeScreenMenu);",
+    "        action(SettingsIndex.REMOTE.title(), rowHelp(SettingsIndex.REMOTE), this::remoteButtonsValue, this::remoteButtons);"
+   ],
+   "old": [],
+   "new": [
+    "",
+    "        // Fire TV fork: this TV's address in plain sight, not in the fold below. OK opens the network settings.",
+    "        section(SettingsIndex.NETWORK.title());",
+    "        action(IP_ADDRESS.title(), IP_ADDRESS.help(), () -> {",
+    "            String ip = PhoneSetup.localIpv4();",
+    "            return ip == null ? FireText.IP_NONE : ip.replace(\".\", FireText.IP_DOT);",
+    "        }, () -> {",
+    "            if (!Apps.start(this, new Intent(Settings.ACTION_WIFI_SETTINGS))) Apps.start(this, new Intent(Settings.ACTION_SETTINGS));",
+    "        });"
+   ],
+   "after": [
+    "        section(U.isXgimi() ? Tr.s(R.string.sec_projector_changes) : Tr.s(R.string.sec_tv_tweaks));",
+    "        action(SettingsIndex.BEDTIME, this::bedtimeValue, this::pickBedtime);",
+    "        fold(FOLD_TV, Tr.s(R.string.fold_tv), Tr.s(R.string.fold_tv_help), () -> Tr.s(R.string.storage_free_of,",
+    "                Formatter.formatShortFileSize(this, freeBytes()), Formatter.formatShortFileSize(this, Math.max(1L, totalBytes()))), this::buildTweaks);"
+   ],
+   "blank_above": false
+  },
+  {
+   "change": "settings-pages",
    "file": "launcher/src/com/vesper/home/SettingsActivity.java",
    "before": [
     "        }",
@@ -1814,6 +1911,22 @@
   {
    "change": "fire-tv",
    "line": "move\tFireText.T9\tFrees memory when the TV feels slow. Apps you're not using are closed; Vesper stays on"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.IP\tIP address"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.IP_HELP\tThis TV's address on your network, for connecting to it from a computer. OK opens the network settings"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.IP_NONE\tNot connected"
+  },
+  {
+   "change": "fire-tv",
+   "line": "move\tFireText.IP_WORDS\tip adb network wifi ethernet lan connect"
   },
   {
    "change": "fire-tv",

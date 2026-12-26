@@ -42,5 +42,11 @@ final class FireText {
     static final String T31 = "Couldn't clear the caches";
     static final String T32 = "Freed ";
     static final String T33 = "Done: there was nothing left to clear";
+    static final String IP = "IP address";
+    static final String IP_HELP = "This TV's address on your network, for connecting to it from a computer. OK opens the network settings";
+    static final String IP_WORDS = "ip adb network wifi ethernet lan connect";
+    /** The font tucks a dot in under the digits beside it, so an address needs a little room there to be read from afar. */
+    static final String IP_DOT = "\u200a.\u200a";
+    static final String IP_NONE = "Not connected";
     static final String CLEARING_SLOW = "Clearing\u2026 this takes up to two minutes. You can carry on using the TV.";
 }
