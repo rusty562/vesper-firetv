@@ -10,10 +10,10 @@ import android.view.accessibility.AccessibilityNodeInfo;
  * screen's row of apps, this presses its tile there. Otherwise the Home button service starts Vesper the plain way, as
  * before. Fire OS 8 doesn't need it.
  */
-final class FireHome {
-    private FireHome() {}
+final class FireTile {
+    private FireTile() {}
 
-    private static final String TAG = "VesperFireHome";
+    private static final String TAG = "VesperFireTile";
 
     static boolean needed() { return Build.VERSION.SDK_INT < 30; }
 
