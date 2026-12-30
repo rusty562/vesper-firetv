@@ -14,7 +14,7 @@
   $tv = $null
 
   # adb's own messages mustn't stop the script: every result is checked below instead
-  function Adb { $ErrorActionPreference = 'Continue'; (& $adb @args 2>&1 | ForEach-Object { "$_" }) -join "`n" }
+  function Adb { $ErrorActionPreference = 'Continue'; (& $adb @args 2>&1 | ForEach-Object { "$_" } | Where-Object { $_ -ne 'System.Management.Automation.RemoteException' }) -join "`n" }
   function Tv([string]$command) { (Adb -s $tv shell $command).Trim() }
 
   try {
@@ -41,6 +41,14 @@
     }
     if ($state -notmatch '(?m)^device$') { throw "Couldn't connect to the Fire TV. Check that ADB debugging is on, that you chose OK on the TV, that the IP address is right, and that the TV and this computer are on the same Wi-Fi." }
     if ((Tv 'getprop ro.product.manufacturer') -notmatch '(?i)^amazon') { throw "The device at $ip isn't a Fire TV." }
+    # Vesper needs Android 8 (API 26), which Fire TV has from Fire OS 7. No update takes an older Fire TV there.
+    $api = Tv 'getprop ro.build.version.sdk'
+    if ($api -match '^\d+$' -and [int]$api -lt 26) {
+      $os = (Tv 'getprop ro.build.version.name') -replace '\s*\(.*$', ''
+      Write-Host "`nSTOPPED: This Fire TV is too old for Vesper. It has $(if ($os) { $os } else { 'an older Fire OS' }), and Vesper needs Fire OS 7 or newer." -ForegroundColor Yellow
+      Write-Host "Nothing was installed or changed. Amazon doesn't offer Fire OS 7 for these models, so Vesper needs a newer Fire TV."
+      return
+    }
 
     if ((Tv "pm path $pkg") -notmatch 'package:') {
       Write-Host 'Downloading and installing Vesper...'

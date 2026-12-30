@@ -42,6 +42,14 @@ done
 [ "$state" = device ] || stop "Couldn't connect to the Fire TV. Check that ADB debugging is on, that you chose OK on the TV, that the IP address is right, and that the TV and this computer are on the same Wi-Fi."
 sh_tv() { "$adb" -s "$tv" shell "$@" </dev/null | tr -d '\r'; }
 sh_tv getprop ro.product.manufacturer | grep -qi '^amazon' || stop "The device at $ip isn't a Fire TV."
+# Vesper needs Android 8 (API 26), which Fire TV has from Fire OS 7. No update takes an older Fire TV there.
+api="$(sh_tv getprop ro.build.version.sdk)"
+if [[ "$api" =~ ^[0-9]+$ ]] && [ "$api" -lt 26 ]; then
+  os="$(sh_tv getprop ro.build.version.name | sed 's/ *(.*//')"
+  echo; echo "STOPPED: This Fire TV is too old for Vesper. It has ${os:-an older Fire OS}, and Vesper needs Fire OS 7 or newer."
+  echo "Nothing was installed or changed. Amazon doesn't offer Fire OS 7 for these models, so Vesper needs a newer Fire TV."
+  exit 1
+fi
 
 if [ -z "$(sh_tv pm path $PKG)" ]; then
   echo "Downloading and installing Vesper..."

@@ -2,7 +2,7 @@
 
 Fire TV builds of [Vesper Home](https://github.com/KC900/vesper-home) by KC900. Not made or supported by the official developer.
 
-**To install it:** follow the [installation guide](Vesper-Fire-TV-Install-Guide.pdf). Downloader code: **8045425**.
+**To install it:** follow the [installation guide](Vesper-Fire-TV-Install-Guide.pdf). Downloader code: **8045425**. It needs Fire OS 7 or newer; older Fire TVs, and the newest sticks with Vega OS, can't run it.
 
 - Every 3 hours, GitHub looks for a new official version. It takes the newest official version, adds the Fire TV changes in `firetv-changes/`, builds it, runs Vesper's own regression checks and publishes the signed app under [Releases](../../releases).
 - In the app: **Settings → Backup & updates → About & updates**, then **Install now**.
